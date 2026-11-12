@@ -27,11 +27,13 @@ import FavoriteButton from '../components/product/FavoriteButton';
 import ReviewsSection from '../components/reviews/ReviewsSection';
 import NotFoundPage from './NotFoundPage';
 import MiswakLandingPage from './MiswakLandingPage';
+import LoofahLandingPage from './LoofahLandingPage';
 import BambooCasePage from './BambooCasePage';
 import ScraperPage from './ScraperPage';
 import OnePersonKitPage, { ONE_PERSON_KIT_SLUG } from './OnePersonKitPage';
 import TwoPersonKitPage, { TWO_PERSON_KIT_SLUG } from './TwoPersonKitPage';
 import { BAMBOO_CASE_SLUG, TONGUE_SCRAPER_SLUG } from '../content/accessoryProducts';
+import { LOOFAH_BATH_SLUG, LOOFAH_KITCHEN_SLUG } from '../content/loofahProducts';
 import { buildBreadcrumbJsonLd } from '../services/structuredData';
 import { breadcrumbLabels, funnelAssurance, product as productCopy, seo } from '../content/copy';
 import type { ProductVariant } from '../types/product';
@@ -48,6 +50,10 @@ export default function ProductPage() {
 
   if (slug === MISWAK_SLUG) {
     return <MiswakLandingPage />;
+  }
+
+  if (slug === LOOFAH_KITCHEN_SLUG || slug === LOOFAH_BATH_SLUG) {
+    return <LoofahLandingPage initialSlug={slug} />;
   }
 
   if (slug === BAMBOO_CASE_SLUG) {

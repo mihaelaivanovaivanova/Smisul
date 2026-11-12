@@ -41,6 +41,9 @@ class DatabaseSeeder extends Seeder
         // Kits reference real variants from both FunnelSeeder (Miswak
         // packs) and MiswakAccessoriesSeeder - must run after them.
         $this->call(ProductBundleSeeder::class);
+        // Independent product line (no shared variants with Miswak) - order
+        // relative to the kits above doesn't matter.
+        $this->call(LoofahSeeder::class);
         $this->call(ReviewSeeder::class);
     }
 }

@@ -176,6 +176,14 @@ if ($isUpgrade) {
             $messages[] = 'Новите комплекти (1-Person Kit, 2-Person Kit) са добавени.';
         }
 
+        // Same one-time catch-up pattern as above, for the loofah sponge
+        // line added after this site's original install - independent of
+        // Miswak/the kits, no ordering dependency on the two blocks above.
+        if (! App\Models\Product::query()->where('slug', 'lufa-gaba-za-sadove')->exists()) {
+            (new Database\Seeders\LoofahSeeder)->run();
+            $messages[] = 'Новите продукти (луфа гъби) са добавени.';
+        }
+
         // Kits that predate their catalog shells (see
         // KitShellProductService) get one - ensureShells() only creates
         // missing shells and never touches the kits' own admin-edited
@@ -341,6 +349,7 @@ try {
         ['db:seed', ['--class' => Database\Seeders\FunnelSeeder::class, '--force' => true]],
         ['db:seed', ['--class' => Database\Seeders\MiswakAccessoriesSeeder::class, '--force' => true]],
         ['db:seed', ['--class' => Database\Seeders\ProductBundleSeeder::class, '--force' => true]],
+        ['db:seed', ['--class' => Database\Seeders\LoofahSeeder::class, '--force' => true]],
         ['db:seed', ['--class' => Database\Seeders\ReviewSeeder::class, '--force' => true]],
         ['config:cache', []],
     ];

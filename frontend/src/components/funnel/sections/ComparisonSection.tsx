@@ -9,6 +9,12 @@ interface ComparisonSectionProps {
   ctaPrimaryLabel: string;
   /** The live cheapest package price - same source as the Hero CTA's own price line, never hardcoded. */
   fromPrice: Price | null | undefined;
+  /** Left ("our product") column photo — defaults to the Miswak photo so every existing call site is unaffected. Pass this to reuse the table for another product line (e.g. loofah) without forking the component. */
+  leftImageSrc?: string;
+  leftImageAlt?: string;
+  /** Right ("the alternative") column photo — same default-to-Miswak behavior as leftImageSrc. */
+  rightImageSrc?: string;
+  rightImageAlt?: string;
 }
 
 /**
@@ -70,7 +76,15 @@ function ComparisonValue({ value }: { value: string }) {
  * thing down with the viewport, so nothing extra is needed to make it
  * responsive.
  */
-export default function ComparisonSection({ content, ctaPrimaryLabel, fromPrice }: ComparisonSectionProps) {
+export default function ComparisonSection({
+  content,
+  ctaPrimaryLabel,
+  fromPrice,
+  leftImageSrc = '/funnel/v2/compare-miswak.webp',
+  leftImageAlt,
+  rightImageSrc = '/funnel/v2/compare-toothbrush.webp',
+  rightImageAlt,
+}: ComparisonSectionProps) {
   const rows = Array.isArray(content?.rows) ? content.rows : [];
   const packagesFromLabel = fromPrice ? funnelOffer.packagesFrom(formatPrice(fromPrice.amount, fromPrice.currency)) : null;
 
@@ -99,8 +113,8 @@ export default function ComparisonSection({ content, ctaPrimaryLabel, fromPrice 
                 <th scope="col" className="funnel-comparison__miswak-col">
                   <span className="funnel-comparison__col-head">
                     <img
-                      src="/funnel/v2/compare-miswak.webp"
-                      alt={content.miswak_label}
+                      src={leftImageSrc}
+                      alt={leftImageAlt ?? content.miswak_label}
                       width={635}
                       height={320}
                       loading="lazy"
@@ -111,13 +125,13 @@ export default function ComparisonSection({ content, ctaPrimaryLabel, fromPrice 
                 <th scope="col">
                   <span className="funnel-comparison__col-head">
                     <img
-                      src="/funnel/v2/compare-toothbrush.webp"
-                      alt={content.brush_label}
+                      src={rightImageSrc}
+                      alt={rightImageAlt ?? content.brush_label}
                       width={1137}
                       height={320}
                       loading="lazy"
                       decoding="async"
-                      className="funnel-comparison__toothbrush-img"
+                      className={rightImageSrc === '/funnel/v2/compare-toothbrush.webp' ? 'funnel-comparison__toothbrush-img' : undefined}
                     />
                   </span>
                 </th>

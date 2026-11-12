@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1137" height="320" viewBox="0 0 1137 320">
+  <rect width="1137" height="320" fill="#E6DCC7" />
+  <rect x="488" y="110" width="160" height="100" rx="14" fill="none" stroke="#71695C" stroke-width="3" opacity="0.35" />
+  <path d="M498 120h140v30h-140z" fill="#71695C" opacity="0.4" />
+  <text x="568" y="250" font-family="Georgia, serif" font-size="26" fill="#71695C" text-anchor="middle">Синтетична алтернатива</text>
+  <text x="568" y="278" font-family="Arial, sans-serif" font-size="12" letter-spacing="2" fill="#71695C" text-anchor="middle" opacity="0.6">SMISUL PLACEHOLDER</text>
+</svg>

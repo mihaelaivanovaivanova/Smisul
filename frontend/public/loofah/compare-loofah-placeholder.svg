@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="635" height="320" viewBox="0 0 635 320">
+  <rect width="635" height="320" fill="#F1E8D8" />
+  <circle cx="317" cy="130" r="80" fill="none" stroke="#24362C" stroke-width="3" opacity="0.3" />
+  <path d="M317 85c-44 0-77 31-77 77s33 77 77 77a88 88 0 0 0 17-1.7c-27-9-46-39-46-75.3 0-36.3 19-66.3 46-75.3a88 88 0 0 0-17-1.7Z" fill="#24362C" opacity="0.55" />
+  <text x="317" y="250" font-family="Georgia, serif" font-size="26" fill="#24362C" text-anchor="middle">Естествена луфа</text>
+  <text x="317" y="278" font-family="Arial, sans-serif" font-size="12" letter-spacing="2" fill="#24362C" text-anchor="middle" opacity="0.6">SMISUL PLACEHOLDER</text>
+</svg>

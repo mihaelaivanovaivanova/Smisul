@@ -1,0 +1,54 @@
+/*
+ * Loofah-sponge funnel (LoofahLandingPage.tsx) — reuses the Miswak
+ * funnel's own `.miswak-*` classes directly wherever the markup is
+ * structurally identical (purchase panel, package selector, trust
+ * bullets, how-to-use accordion, audience claims). The only genuinely new
+ * UI is the variety tab toggle above the package selector (PurchasePanel
+ * switches which variety's pack tiers PackageSelector shows) — built from
+ * the same tokens.css variables as everything else, no new hex colors.
+ */
+
+.loofah-variety-toggle {
+  display: flex;
+  gap: 0.25rem;
+  width: 100%;
+  margin: 0 0 var(--space-4);
+  padding: 0.35rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+}
+
+.loofah-variety-toggle__tab {
+  flex: 1 1 50%;
+  padding: 0.6rem 1rem;
+  border: none;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  font-family: var(--font-heading);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--color-muted);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.loofah-variety-toggle__tab.is-active {
+  background-color: var(--color-forest-dark);
+  color: #fff;
+}
+
+/*
+ * miswak-audience-tabs__tab's icon is an <img> for Miswak (its own
+ * bespoke single-color SVG files, recolored via the brightness/invert
+ * filter in miswak-landing.css) but an inline <Icon> (fill="currentColor")
+ * for loofah, which has no bespoke icon graphics yet — so it needs an
+ * explicit `color` instead, harmless to Miswak's <img> tabs since `color`
+ * has no effect on image content.
+ */
+.miswak-audience-tabs__tab {
+  color: var(--color-forest-dark);
+}
+
+.miswak-audience-tabs__tab.is-active {
+  color: #fff;
+}

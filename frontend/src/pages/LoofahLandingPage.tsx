@@ -13,8 +13,9 @@ import LoadingState from '../components/LoadingState';
 import Seo from '../components/Seo';
 import PurchasePanel from '../components/loofah-landing/PurchasePanel';
 import AudienceClaimsSection from '../components/loofah-landing/AudienceClaimsSection';
+import ProductionJourneySection from '../components/loofah-landing/ProductionJourneySection';
 import OriginSection from '../components/loofah-landing/OriginSection';
-import HowToUseAccordion from '../components/loofah-landing/HowToUseAccordion';
+import CareSection from '../components/loofah-landing/CareSection';
 import ComparisonSection from '../components/funnel/sections/ComparisonSection';
 import FaqSection from '../components/funnel/sections/FaqSection';
 import FunnelTestimonialsSection from '../components/funnel/sections/FunnelTestimonialsSection';
@@ -32,7 +33,6 @@ import {
   loofahAudienceHeader,
   loofahComparison,
   loofahFaq,
-  loofahHowToUse,
   loofahProductTitle,
   loofahSeo,
   loofahVarieties,
@@ -40,13 +40,6 @@ import {
 import { LOOFAH_BATH_SLUG, LOOFAH_KITCHEN_SLUG } from '../content/loofahProducts';
 import { breadcrumbLabels, funnelOffer, reviews as reviewsCopy, states } from '../content/copy';
 import { buildBreadcrumbJsonLd } from '../services/structuredData';
-
-interface LoofahLandingPageProps {
-  /** Whichever loofah slug the visitor's URL matched (see ProductPage.tsx's guard clause) - decides only the default pre-selected entry, not a page mode: both varieties are always shown together here. */
-  initialSlug: string;
-}
-
-const KITCHEN_PACK_COUNT = loofahVarieties.find((variety) => variety.slug === LOOFAH_KITCHEN_SLUG)?.packages.length ?? 0;
 
 /**
  * Loofah-sponge funnel, cloned from MiswakLandingPage.tsx's structure/hook
@@ -66,9 +59,10 @@ const KITCHEN_PACK_COUNT = loofahVarieties.find((variety) => variety.slug === LO
  *  3 Testimonials carousel (selected variety's own reviews)    -> FunnelTestimonialsSection
  *  4 UGC video carousel (empty until real clips supplied)      -> UgcVideoSection
  *  5 Audience claims (merged: household + bathing + cosmetic)  -> AudienceClaimsSection
- *  6 Comparison table (merged, placeholder photos)             -> ComparisonSection
- *  7 Origin/history/production + both varieties' specs         -> OriginSection
- *  8 How-to-use accordion (one generic ritual, both uses)      -> HowToUseAccordion
+ *  6 Comparison table (merged, real photos)                    -> ComparisonSection
+ *  7 Origin/production journey ("Пътят на едно влакно")        -> ProductionJourneySection
+ *  7b Shared specs (both varieties, same plant/grower)          -> OriginSection
+ *  8 Use and care (За съдове / За тяло usage toggle)            -> CareSection
  *  9 Expert endorsements (empty until real quotes supplied)    -> ExpertsSection
  * 10 UGC photo gallery (empty until real photos supplied)      -> UgcGallerySection
  * 11 Full reviews list (selected variety's own reviews)        -> ReviewsSection
@@ -79,10 +73,13 @@ const KITCHEN_PACK_COUNT = loofahVarieties.find((variety) => variety.slug === LO
  * screenshots exist for loofah yet, same "no fabricated substitute" rule
  * Miswak's own empty-array sections already follow.
  */
-export default function LoofahLandingPage({ initialSlug }: LoofahLandingPageProps) {
+export default function LoofahLandingPage() {
   const kitchen = useProduct(LOOFAH_KITCHEN_SLUG);
   const bath = useProduct(LOOFAH_BATH_SLUG);
-  const [selectedIndex, setSelectedIndex] = useState(() => (initialSlug === LOOFAH_BATH_SLUG ? KITCHEN_PACK_COUNT : 0));
+  // Defaults to the first entry in loofahVarieties (the 18cm variety - see
+  // its own docblock), regardless of which product URL the visitor landed
+  // on - both varieties are always shown together on this one page.
+  const [selectedIndex, setSelectedIndex] = useState(0);
   const { funnelContent } = useSettings();
   const { data: publicSettings } = useAsync(fetchPublicSettings, [], '');
   const dispatchCutoff = publicSettings?.same_day_dispatch_cutoff ?? null;
@@ -231,6 +228,7 @@ export default function LoofahLandingPage({ initialSlug }: LoofahLandingPageProp
       <AudienceClaimsSection
         eyebrow={loofahAudienceHeader.eyebrow}
         title={loofahAudienceHeader.title}
+        titleLine2={loofahAudienceHeader.titleLine2}
         intro={loofahAudienceHeader.intro}
         claims={loofahAudienceClaims}
       />
@@ -239,21 +237,17 @@ export default function LoofahLandingPage({ initialSlug }: LoofahLandingPageProp
         content={loofahComparison}
         ctaPrimaryLabel="Избери пакет"
         fromPrice={fromPrice}
-        leftImageSrc="/loofah/compare-loofah-placeholder.svg"
+        leftImageSrc="/loofah/compare-loofah.jpg"
         leftImageAlt={loofahComparison.miswak_label}
-        rightImageSrc="/loofah/compare-alt-placeholder.svg"
+        rightImageSrc="/loofah/compare-synthetic.jpg"
         rightImageAlt={loofahComparison.brush_label}
       />
 
+      <ProductionJourneySection />
+
       <OriginSection />
 
-      <HowToUseAccordion
-        title={loofahHowToUse.title}
-        subtitle={loofahHowToUse.subtitle}
-        steps={loofahHowToUse.steps}
-        ctaPrimaryLabel="Избери пакет"
-        fromPrice={fromPrice}
-      />
+      <CareSection fromPrice={fromPrice} />
 
       <ExpertsSection experts={[]} />
 

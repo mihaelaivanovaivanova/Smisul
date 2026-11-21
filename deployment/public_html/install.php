@@ -184,6 +184,24 @@ if ($isUpgrade) {
             $messages[] = 'Новите продукти (луфа гъби) са добавени.';
         }
 
+        // Same one-time catch-up pattern as above, for the loofah reviews
+        // added after this site's original install - must run after the
+        // LoofahSeeder call above (same request is fine - by the time this
+        // runs, the loofah products it needs already exist either from a
+        // past install or the call just above).
+        if (! App\Models\User::query()->where('email', 'miroslava.loofah.demo@example.com')->exists()) {
+            (new Database\Seeders\LoofahReviewSeeder)->run();
+            $messages[] = 'Новите отзиви за луфа гъбите са добавени.';
+        }
+
+        // Same one-time catch-up pattern as above, for the Lavera toothpaste
+        // added after this site's original install - independent of
+        // Miswak/the kits/loofah, no ordering dependency on the blocks above.
+        if (! App\Models\Product::query()->where('slug', 'lavera-complete-care')->exists()) {
+            (new Database\Seeders\LaveraToothpasteSeeder)->run();
+            $messages[] = 'Новият продукт (паста за зъби Lavera) е добавен.';
+        }
+
         // Kits that predate their catalog shells (see
         // KitShellProductService) get one - ensureShells() only creates
         // missing shells and never touches the kits' own admin-edited
@@ -334,7 +352,8 @@ try {
     // FunnelSeeder and MiswakAccessoriesSeeder - it references their real
     // variants by SKU and throws if they're missing. MiswakAccessoriesSeeder
     // and ProductBundleSeeder (unlike ProductSeeder) ARE real storefront
-    // catalog, not dev fixture data - see their own docblocks.
+    // catalog, not dev fixture data - see their own docblocks. Same for
+    // LaveraToothpasteSeeder, independent of all of the above.
     // (An already-installed site instead gets it from the one-time,
     // existence-guarded call in the upgrade branch above - not from this
     // list, which only ever runs on a brand new install.)
@@ -350,7 +369,9 @@ try {
         ['db:seed', ['--class' => Database\Seeders\MiswakAccessoriesSeeder::class, '--force' => true]],
         ['db:seed', ['--class' => Database\Seeders\ProductBundleSeeder::class, '--force' => true]],
         ['db:seed', ['--class' => Database\Seeders\LoofahSeeder::class, '--force' => true]],
+        ['db:seed', ['--class' => Database\Seeders\LaveraToothpasteSeeder::class, '--force' => true]],
         ['db:seed', ['--class' => Database\Seeders\ReviewSeeder::class, '--force' => true]],
+        ['db:seed', ['--class' => Database\Seeders\LoofahReviewSeeder::class, '--force' => true]],
         ['config:cache', []],
     ];
     foreach ($commands as [$command, $arguments]) {

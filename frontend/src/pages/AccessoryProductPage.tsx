@@ -58,8 +58,8 @@ interface AccessoryProductPageProps {
   eyebrow: string;
   /** Three icon facts shown right under the hero, taken from the product's own description. */
   keyFacts: AccessoryKeyFact[];
-  /** The sibling accessory's own cross-sell card (e.g. the case's page offers the scraper, and vice versa) - omitted entirely once that product isn't an eligible offer right now. */
-  crossSell: AccessoryCrossSell;
+  /** The sibling accessory's own cross-sell card (e.g. the case's page offers the scraper, and vice versa) - omitted entirely once that product isn't an eligible offer right now, and when this page has no natural Miswak-gated sibling at all (e.g. ToothpastePage.tsx). */
+  crossSell?: AccessoryCrossSell;
 }
 
 /**
@@ -85,9 +85,12 @@ export default function AccessoryProductPage({ slug, eyebrow, keyFacts, crossSel
 
   // Same eligibility the cart drawer and checkout use (see CartService::
   // upsellOffers()) — only the sibling accessory's own offer is shown here,
-  // never this page's own product.
+  // never this page's own product. Skipped entirely when this page has no
+  // crossSell configured (e.g. ToothpastePage.tsx).
   const { data: upsellOffers } = useAsync(fetchCartUpsell, [cart], '');
-  const crossSellOffer = (upsellOffers ?? []).find((offer) => offer.product.slug === crossSell.slug);
+  const crossSellOffer = crossSell
+    ? (upsellOffers ?? []).find((offer) => offer.product.slug === crossSell.slug)
+    : undefined;
 
   // Sticky gallery sits just below the frosted navbar; measure it rather than hardcode.
   useEffect(() => {
@@ -232,7 +235,7 @@ export default function AccessoryProductPage({ slug, eyebrow, keyFacts, crossSel
         </div>
       </section>
 
-      {crossSellOffer && (
+      {crossSell && crossSellOffer && (
         <section className="bamboo-block">
           <header className="bamboo-block__header">
             <h2 className="bamboo-block__title">{crossSell.heading}</h2>

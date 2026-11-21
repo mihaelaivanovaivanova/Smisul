@@ -93,6 +93,32 @@ class CartController extends Controller
         return response()->json(['data' => CartUpsellResource::collection($offers)]);
     }
 
+    /**
+     * The Lavera toothpaste's cart-drawer offer - eligible only once a kit
+     * is already in the cart (see CartService::kitUpsellOffer()). Entirely
+     * independent of upsell() above: never affected by the Miswak-gated
+     * list or its settings toggles.
+     */
+    public function kitUpsell(Request $request): JsonResponse
+    {
+        $cart = $this->resolve($request);
+        $offers = $this->carts->kitUpsellOffer($cart);
+
+        return response()->json(['data' => CartUpsellResource::collection($offers)]);
+    }
+
+    /**
+     * The Lavera toothpaste's checkout-only cross-sell - unconditional, see
+     * CartService::checkoutCrossSellOffer()'s own docblock.
+     */
+    public function crossSell(Request $request): JsonResponse
+    {
+        $cart = $this->resolve($request);
+        $offers = $this->carts->checkoutCrossSellOffer($cart);
+
+        return response()->json(['data' => CartUpsellResource::collection($offers)]);
+    }
+
     private function resolve(Request $request): Cart
     {
         return $this->carts->resolveCart($request->user()?->id, $this->extractGuestToken($request));

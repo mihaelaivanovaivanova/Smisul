@@ -1,4 +1,3 @@
-import type { IconName } from '../components/icons/Icon';
 import type { FunnelComparisonContent, FunnelFaqContent } from '../types/funnel';
 import type { LoofahPackageDef } from '../services/loofahOffers';
 import { LOOFAH_BATH_SLUG, LOOFAH_KITCHEN_SLUG } from './loofahProducts';
@@ -60,93 +59,129 @@ export const loofahTrustBullets: string[] = [
  * (resolveLoofahUnifiedEntries in services/loofahOffers.ts). Order here is
  * the display order: kitchen variety's 3 tiers, then the bath variety's 3.
  */
+/**
+ * Display/default order: the 18cm variety is listed first and is the
+ * one PurchasePanel defaults its selection to (see LoofahLandingPage.tsx,
+ * which just defaults selectedIndex to 0 - no per-URL branching needed).
+ */
 export const loofahVarieties: { slug: string; typeLabel: string; packages: LoofahPackageDef[] }[] = [
   {
-    slug: LOOFAH_KITCHEN_SLUG,
-    typeLabel: 'Кръгла гъба за съдове',
-    packages: [
-      { packSize: 1, detail: '1 бр.', valueLabel: 'За да я изпробваш', buttonText: 'Добави в количката' },
-      { packSize: 2, detail: '2 бр.', valueLabel: 'Чифт за кухнята', buttonText: 'Добави в количката' },
-      { packSize: 3, detail: '3 бр.', valueLabel: 'Запас за месеци напред', buttonText: 'Добави в количката', badge: 'НАЙ-ДОБРА ЦЕНА' },
-    ],
-  },
-  {
     slug: LOOFAH_BATH_SLUG,
-    typeLabel: 'Луфа с въженце за баня',
+    typeLabel: 'Правоъгълна луфа 18 см',
     packages: [
       { packSize: 1, detail: '1 бр.', valueLabel: 'За да я изпробваш', buttonText: 'Добави в количката' },
       { packSize: 2, detail: '2 бр.', valueLabel: 'Една за баня, една в резерв', buttonText: 'Добави в количката' },
       { packSize: 3, detail: '3 бр.', valueLabel: 'Запас за месеци напред', buttonText: 'Добави в количката', badge: 'НАЙ-ДОБРА ЦЕНА' },
     ],
   },
+  {
+    slug: LOOFAH_KITCHEN_SLUG,
+    typeLabel: 'Кръгла луфа 10х10 см',
+    packages: [
+      { packSize: 1, detail: '1 бр.', valueLabel: 'За да я изпробваш', buttonText: 'Добави в количката' },
+      { packSize: 2, detail: '2 бр.', valueLabel: 'Чифт за кухнята', buttonText: 'Добави в количката' },
+      { packSize: 3, detail: '3 бр.', valueLabel: 'Запас за месеци напред', buttonText: 'Добави в количката', badge: 'НАЙ-ДОБРА ЦЕНА' },
+    ],
+  },
 ];
 
-/**
- * Origin/history/production story — shared across both varieties (same
- * plant, same grower). Grounded in general research on the Luffa plant
- * (genus in the cucumber/gourd family, Southeast Asian origin, c. 2000
- * years of use as a dried sponge in Egypt and Asia, commercial cultivation
- * since Japan started exporting it in the early 1890s) and in our
- * Egyptian grower's own description of its process (Nile Delta farms, sun
- * + machine drying, a wash step with no bleaching, hand-checked quality
- * before cutting).
- */
-export const loofahHistory = {
-  eyebrow: 'Произход',
-  title: 'От лоза до гъба за дома',
-  intro:
-    'Луфата (Luffa) е вид лоза от семейство тиквови, за която се смята, че произхожда от Югоизточна Азия. Изсушените ѝ влакнести плодове се използват като гъба в Египет и Азия от близо две хилядолетия, а в края на XIX век Япония поставя началото на търговското ѝ отглеждане за износ. Днес естествената луфа е устойчива, биоразградима алтернатива на синтетичните гъби.',
-};
-
-export interface LoofahProductionStep {
+export interface LoofahJourneyStep {
+  number: string;
+  /** Short word shown on the photo's corner tag ("01 / Отглеждане") — not shown anywhere else. */
+  overlayLabel: string;
+  /** Longer phrase shown as the row's own heading in the accordion. */
   title: string;
   body: string;
+  /** Real production photo, swapped in later — until then PhotoFrame renders a plain placeholder box. */
+  image?: string;
+  imageAlt?: string;
 }
 
-export const loofahProductionSteps: LoofahProductionStep[] = [
-  { title: 'Отглеждане', body: 'Луфата расте на лози по собствени и партньорски ферми в делтата на Нил, Египет.' },
-  { title: 'Прибиране', body: 'Плодовете се берат узрели и изсъхнали на лозата, за да се оформят здрави влакна.' },
-  { title: 'Сушене', body: 'Съчетание от силно египетско слънце и машинно сушене, според нуждата.' },
-  { title: 'Измиване', body: 'Влакната се измиват старателно, без избелване, за да се отстрани остатъчната растителна материя.' },
-  { title: 'Проверка и рязане', body: 'Всяка партида се проверява на ръка за цвят, дупки, размер и сухота, преди да бъде нарязана в крайната си форма.' },
-];
+/**
+ * "Пътят на едно влакно" origin/production story — an interactive single-
+ * photo + accordion-rows design (ProductionJourneySection.tsx), replacing
+ * an earlier plain 5-card grid under a centered eyebrow/title/intro, per
+ * an exact design brief supplied for this build (desktop: ~55/45 photo/
+ * rows split, left-aligned header, a hand-measured connecting line between
+ * the row numbers with a leaf marking the active one; mobile: photo above
+ * the rows). Shared across both varieties (same plant, same grower).
+ */
+export const loofahJourney = {
+  eyebrow: 'От растението до твоя дом',
+  title: 'Тази гъба е пораснала.',
+  intro:
+    'Луфата е влакнестата вътрешност на узрял плод от семейство Тиквови. Отгледана, изсушена и подготвена за употреба - природата създава структурата, която почиства.',
+  /** Shown before any row is opened; each row's own `image` replaces it while that row is active. */
+  defaultImage: '/funnel/v2/loofah-journey-00-default.png',
+  defaultImageAlt: 'Узрял плод луфа, разрязан и разгънат, с естествената мрежа от влакна отвътре',
+  steps: [
+    {
+      number: '01',
+      overlayLabel: 'Отглеждане',
+      title: 'Започва на лозата',
+      body: 'Луфата расте във ферми в делтата на Нил, Египет. Плодовете узряват, докато вътре се оформя естествената мрежа от влакна.',
+      image: '/funnel/v2/loofah-journey-01-growing.jpg',
+      imageAlt: 'Млади плодове луфа на лозата',
+    },
+    {
+      number: '02',
+      overlayLabel: 'Прибиране',
+      title: 'Берем я узряла',
+      body: 'Плодовете се прибират след узряване и изсъхване на лозата - когато влакнестата им структура вече е оформена.',
+      image: '/funnel/v2/loofah-journey-02-harvest.jpg',
+      imageAlt: 'Прибиране на узрял и изсъхнал плод луфа от лозата',
+    },
+    {
+      number: '03',
+      overlayLabel: 'Сушене',
+      title: 'Оставяме я да изсъхне',
+      body: 'Сушенето се довършва на египетското слънце и при необходимост - машинно.',
+      image: '/funnel/v2/loofah-journey-03-drying.jpg',
+      imageAlt: 'Луфи, сушащи се на стелажи на слънце',
+    },
+    {
+      number: '04',
+      overlayLabel: 'Измиване',
+      title: 'Измиваме. Без избелване.',
+      body: 'Влакната се измиват старателно, за да се отстрани остатъчната растителна материя. Естественият им цвят остава.',
+      image: '/funnel/v2/loofah-journey-04-washing.jpg',
+      imageAlt: 'Измиване на луфа под течаща вода',
+    },
+    {
+      number: '05',
+      overlayLabel: 'Проверка и рязане',
+      title: 'Подбираме и оформяме',
+      body: 'Проверяват се цветът, целостта, размерът и сухотата, преди луфата да бъде нарязана в крайната си форма.',
+      image: '/funnel/v2/loofah-journey-05-check-cut.jpg',
+      imageAlt: 'Проверка и рязане на луфа на отделни парчета',
+    },
+  ] satisfies LoofahJourneyStep[],
+  closing: 'Естествените разлики в нюанса и формата са част от растителния ѝ произход.',
+};
 
-export interface LoofahSpec {
-  icon: IconName;
-  title: string;
-  text: string;
-}
-
-/** Facts true of both varieties - same plant, same grower. */
-export const loofahSharedSpecs: LoofahSpec[] = [
-  { icon: 'globe', title: 'Произход', text: 'Отглеждана и обработена в делтата на Нил, Египет.' },
-  { icon: 'leaf', title: 'Материал', text: '100% естествени влакна от растението луфа (Luffa aegyptiaca).' },
-];
-
-export interface LoofahVarietySpec {
-  typeLabel: string;
-  size: string;
-  accessory: string;
-}
-
-/** What differs between the two varieties - shown as its own small comparison row right under the shared facts above. */
-export const loofahVarietySpecs: LoofahVarietySpec[] = [
-  { typeLabel: 'Кръгла гъба за съдове', size: 'Диаметър около 10 см, двустранна подложка.', accessory: 'Каишка от 100% памук за окачване.' },
-  { typeLabel: 'Луфа с въженце за баня', size: 'Цяло парче с дължина около 18 см.', accessory: 'Въженце от 100% памук за окачване.' },
-];
+/** Replaces the earlier two bamboo-fact cards (origin + material) with one designed banner image, same facts (both varieties share the same plant/grower). */
+export const loofahOriginBanner = {
+  image: '/funnel/v2/loofah-origin-banner.png',
+  imageAlt:
+    'Произход: отглеждана и обработена в делтата на Нил, Египет. Материал: 100% растителни влакна от плода на растението луфа (Luffa aegyptiaca).',
+};
 
 export interface LoofahAudienceClaim {
-  /** Built-in Icon.tsx glyph (no bespoke icon graphics exist for loofah yet, unlike Miswak's custom SVGs) — see AudienceClaimsSection rendering <Icon name={claim.icon} /> instead of an <img>. */
-  icon: IconName;
+  /** Path to a bespoke line-icon SVG under public/funnel/v2/ (icon-claim-loofah-*.svg), loaded via <img> — same convention as miswakLanding.ts's MiswakAudienceClaim.icon. */
+  icon: string;
   title: string;
   body: string;
   /** Always empty for now — no real study backs these claims (unlike Miswak's real PubMed citations); kept as a field for parity/future use. */
   sources: { url: string; label: string }[];
+  /** Optional real photos shown under the text (by request, for the plastic-free claim: one kitchen-use, one bath-use shot) — absent for every other claim, unlike Miswak's single `image` field, since this is the only claim with real photography backing it. */
+  images?: string[];
 }
 
 export const loofahAudienceHeader = {
   eyebrow: 'Защо луфа',
-  title: 'Естествена алтернатива - за дома и за тялото',
+  title: 'Естествена алтернатива',
+  /** Shown after `title`, on its own line on desktop only (no dash separator) — see AudienceClaimsSection's heading markup. */
+  titleLine2: 'за дома и за тялото',
   intro: 'Едно растение, много предимства - в кухнята, в банята и отвъд тях.',
 };
 
@@ -163,66 +198,106 @@ export const loofahAudienceHeader = {
  */
 export const loofahAudienceClaims: LoofahAudienceClaim[] = [
   {
-    icon: 'leaf',
-    title: 'Растителни влакна, не животински',
-    body: 'За разлика от морската гъба, луфата е изцяло растителен продукт - естествена, възобновяема алтернатива за хора, които предпочитат материал без животински произход.',
-    sources: [],
-  },
-  {
-    icon: 'no-plastic',
+    icon: '/funnel/v2/icon-claim-loofah-plastic-free.svg',
     title: 'Продукт без пластмаса',
-    body: 'Нашата луфа и памучните ѝ аксесоари (каишка/въженце) са изцяло без пластмасови части. Проучване на Университета в Бон потвърждава, че пластмасовите кухненски гъби отделят микропластмаси при употреба - чистата луфа премахва точно този източник.',
-    sources: [],
+    body: 'Проучване на Университета в Бон потвърждава, че пластмасовите кухненски гъби отделят микропластмаси при употреба. Нашата луфа и памучните ѝ аксесоари (каишка/въженце) са изцяло без пластмасови части - износването на чистата луфа отделя растителни влакна, а не пластмасови частици. Изводът е материален: чистата луфа премахва точно този конкретен източник на пластмасови частици. Натурална грижа в КУХНЯТА и в БАНЯТА.',
+    sources: [{ url: 'https://www.uni-bonn.de/en/news/045-2026', label: 'ВИЖ НАУЧНИЯ ИЗТОЧНИК ↗' }],
+    images: ['/funnel/v2/loofah-claim-plastic-free-kitchen.jpg', '/funnel/v2/loofah-claim-plastic-free-bath.jpg'],
   },
   {
-    icon: 'recycle',
-    title: 'Компостируема',
-    body: 'Луфата и памучната ѝ каишка/въженце се компостират напълно след употреба - за разлика от синтетичните гъби и пуфове, които отнемат десетилетия да се разградят.',
-    sources: [],
-  },
-  {
-    icon: 'sparkle',
-    title: 'Омеква и става гъвкава при намокряне',
-    body: 'Сухата луфа е твърда, но бързо омеква при накисване - по-лесно обхваща извити съдове, чаши и прибори, както и тялото при къпане.',
-    sources: [],
-  },
-  {
-    icon: 'shield',
+    icon: '/funnel/v2/icon-claim-loofah-daily-cleaning.svg',
     title: 'Практично ежедневно почистване',
-    body: 'Влакната почистват ефективно съдове и тенджери, без агресивното надраскване на металните гъби. Това не е универсална гаранция за всяка повърхност - при незалепващи покрития, акрил и полирани повърхности тествайте първо на незабележимо място.',
+    body: 'Луфата има естествена мрежа от влакна, която помага за механичното отстраняване на замърсявания - това елиминира нуждата от допълнителен абразивен слой при миене. Влакната почистват ефективно съдове и тенджери, без агресивното надраскване от металните гъби и без микропластмаси от триенето на влакната. Подходяща е и за почистване на кухненски електроуреди, фаянс, теракота и санитарни помещения. Това не е универсална гаранция за всяка повърхност - при незалепващи покрития, акрил и полирани повърхности тествайте първо на незабележимо място.',
     sources: [],
+    images: ['/funnel/v2/loofah-claim-daily-cleaning-tiles.jpg'],
   },
   {
-    icon: 'heart',
+    icon: '/funnel/v2/icon-claim-loofah-skin-exfoliation.svg',
     title: 'Механично ексфолиране за по-гладка кожа',
-    body: 'Механичното отстраняване на повърхностни мъртви клетки е реалната козметична полза на луфата - кожата може да се усеща по-гладка на допир. Не е нужно да се използва повече от два пъти седмично.',
+    body: 'Механичното отстраняване на повърхностни мъртви клетки е реалната козметична полза на луфата - кожата може да се усеща по-гладка на допир. Американската академия по дерматология включва луфа сред средствата за нежно отстраняване на мъртви клетки. Тя е част от грижа, която може да включва подходящ продукт и овлажняване - ексфолиране без нуждата от допълнителен скраб с гранули. Самата текстура извършва механичното действие, което позволява да използваш обичайния си измиващ продукт, без непременно да добавяш скраб (един продукт по-малко в рутината). Масажът с луфа гъба подобрява повърхностното кръвообращение, което прави кожата видимо по-гладка и нежна. Използването два пъти седмично е достатъчно за поддържането на добри резултати.',
+    sources: [{ url: 'https://www.aad.org/public/diseases/a-z/keratosis-pilaris-self-care', label: 'ВИЖ НАУЧНИЯ ИЗТОЧНИК ↗' }],
+    images: ['/funnel/v2/loofah-claim-skin-exfoliation-leg.jpg'],
+  },
+  {
+    icon: '/funnel/v2/icon-claim-loofah-plant-fibres.svg',
+    title: 'Растителни влакна, не животински',
+    body: 'За разлика от истинската морска гъба, която е животно, луфата е изцяло растителен материал - това я прави подходящ избор, ако предпочиташ аксесоари без животински произход, малък ежедневен избор, съобразен с твоите ценности. Луфата е и възобновяема суровина: отглежда се от семена и дава нова реколта, без за получаването ѝ да се събират морски гъби. В нашия продукт растителните влакна са допълнени с памучна каишка или въженце - за естествена грижа с ясен състав и произход.',
     sources: [],
+    images: ['/funnel/v2/loofah-claim-plant-fibres-comparison.jpg'],
+  },
+  {
+    icon: '/funnel/v2/icon-claim-loofah-compostable.svg',
+    title: 'Компостируема - от растението обратно към почвата',
+    body: 'Грижата с луфа има смисъл и след последната употреба. Нейните естествени растителни влакна могат да се разградят в компост, където микроорганизмите постепенно ги превръщат в част от органичния материал - така износената гъба може да получи нова роля ♥. Памучната каишка или въженце също могат да бъдат компостирани, тъй като са изработени от 100% памук, без синтетични примеси и неподходящи покрития. Това позволява растителните части на продукта да се върнат в естествения кръговрат. За разлика от тях, обичайните пластмасови гъби и синтетични пуфове не са подходящи за домашен компост - те остават малки частици, включително микропластмаси, които не се разграждат в продължение на хиляди години. След износване: изплакни добре луфата от остатъци от измиващ продукт и замърсявания, нарежи я и памучните аксесоари на малки парчета и ги смеси с останалите материали в компостера.',
+    sources: [],
+    images: ['/funnel/v2/loofah-claim-compostable-comparison.jpg'],
+  },
+  {
+    icon: '/funnel/v2/icon-claim-loofah-soft-when-wet.svg',
+    title: 'Омеква и става гъвкава при намокряне',
+    body: 'Сухата луфа е твърда, но при намокряне поема вода и става по-мека и податлива на огъване. Затова първото усещане от сухата гъба не показва каква ще бъде тя по време на употреба - необходимо е да се напои добре, преди да се използва. Тази гъвкавост помага на луфата да следва извивките на почистваната повърхност. В кухнята можеш по-лесно да я огънеш около ръбовете на чинии, външните стени на чаши и дръжките на прибори. При къпане тя се приспособява към контурите на тялото, като запазва характерната си влакнеста текстура. За тялото използвай добре намокрена луфа с лек натиск и кратки, нежни движения. Омекването не премахва ексфолиращото действие на влакната - силното търкане не е необходимо.',
+    sources: [],
+    images: ['/funnel/v2/loofah-claim-soft-when-wet-bend.jpg'],
   },
 ];
 
-export interface LoofahHowToUseStep {
+export interface LoofahCareStep {
+  number: string;
   title: string;
-  body: string;
+  kitchenBody: string;
+  bodyBody: string;
 }
 
 /**
- * One generic ritual covering both uses - kitchen and bath - rather than
- * two separate tracks. Care steps follow Cleveland Clinic's guidance on
- * natural loofah use (no more than twice a week on the body, full drying
- * outside the humid shower area, weekly cleaning, replacement roughly
- * every 3-4 weeks) rather than the vaguer "every few weeks" estimate this
- * copy used before that research was supplied.
+ * Replaces the earlier single-ritual accordion with a two-track "За
+ * съдове" / "За тяло" toggle (built to an exact design brief), since the
+ * care steps genuinely differ by use (detergent vs. skin-safe pressure,
+ * weekly cleaning vs. a 3-4 week body-sponge replacement window) rather
+ * than reading as one generic ritual. The replacement-interval guidance
+ * is Cleveland Clinic's (body loofahs specifically) - deliberately not
+ * carried over to the kitchen schedule, which has no equivalent research
+ * backing a fixed week count.
  */
-export const loofahHowToUse: { title: string; subtitle: string; steps: LoofahHowToUseStep[] } = {
-  title: 'Накисни. Използвай. Простри.',
-  subtitle: 'Един лесен ритуал - за кухнята и за тялото.',
+export const loofahCare = {
+  eyebrow: 'УПОТРЕБА И ГРИЖА',
+  title: 'Три лесни стъпки. Една естествена грижа.',
+  subtitle: 'Избери как използваш луфата и виж как да се грижиш за нея.',
+  tabs: { kitchen: 'За съдове', body: 'За тяло' },
+  images: {
+    kitchen: { src: '/funnel/v2/loofah-claim-plastic-free-kitchen.jpg', alt: 'Луфа гъба за измиване на съдове' },
+    body: { src: '/funnel/v2/loofah-claim-plastic-free-bath.jpg', alt: 'Луфа с въженце за тяло' },
+  },
   steps: [
-    { title: 'НАКИСНИ', body: 'Преди първа употреба накисни луфата във вода, за да омекне.' },
-    { title: 'ИЗПОЛЗВАЙ', body: 'За съдове - измивай с препарат, както обикновена гъба. За тяло - с лек натиск, не повече от 2 пъти седмично; не я използвай на лице, интимни части или наскоро обръсната кожа.' },
-    { title: 'ИЗПЛАКНИ', body: 'Изплакни обилно след всяка употреба.' },
-    { title: 'ПРОСТРИ', body: 'Остави да изсъхне напълно на проветриво място, извън влажната зона на банята или мивката.' },
-    { title: 'ПОДМЕНИ', body: 'Почиствай веднъж седмично и подменяй на около 3-4 седмици редовна употреба, по-рано при мухъл или неприятна миризма.' },
-  ],
+    {
+      number: '01',
+      title: 'Намокри добре',
+      kitchenBody: 'Намокри луфата, докато омекне и стане гъвкава. Добави препарат за съдове.',
+      bodyBody: 'Намокри добре луфата и кожата. Остави влакната да омекнат и добави измиващ продукт.',
+    },
+    {
+      number: '02',
+      title: 'Използвай',
+      kitchenBody: 'Почиствай с умерен натиск. При деликатни покрития първо тествай на незабележимо място.',
+      bodyBody: 'Използвай лек натиск и кратки движения. До 1-2 пъти седмично, само ако кожата ти понася ексфолирането.',
+    },
+    {
+      number: '03',
+      title: 'Изплакни и окачи',
+      kitchenBody: 'Отстрани пяната и остатъците от храна. Отцеди и окачи на проветриво място до пълно изсъхване.',
+      bodyBody: 'Изплакни старателно, отцеди и окачи извън мократа зона на душа до пълно изсъхване.',
+    },
+  ] as LoofahCareStep[],
+  schedule: {
+    kitchen: { cleaning: 'Почиствай ежеседмично', replace: 'Подменяй при износване на влакната' },
+    body: { cleaning: 'Почиствай ежеседмично', replace: 'За тяло: подмяна на 3-4 седмици' },
+  },
+  moldWarning: 'При мухъл или миризма на плесен - изхвърли веднага.',
+  expandable: {
+    question: 'Кога да пропуснеш ексфолирането?',
+    answer:
+      'Не използвай върху разранена, раздразнена или изгоряла кожа, непосредствено след бръснене, върху лице или интимни зони. При суха и чувствителна кожа луфата може да е прекалено абразивна. След ексфолиране нанеси хидратиращ продукт.',
+  },
+  ctaLabel: 'Избери своята луфа',
 };
 
 /**
@@ -243,7 +318,6 @@ export const loofahComparison: FunnelComparisonContent = {
     { label: 'Не отделя пластмасови частици при износване', miswak_value: '✓', brush_value: '✕' },
     { label: 'По-мека от стоманена тел*', miswak_value: '✓', brush_value: '✕' },
     { label: 'Механично ексфолиране за по-гладка кожа', miswak_value: '✓', brush_value: 'обикновено по-груб' },
-    { label: 'Може да се реже и оформя според нуждата', miswak_value: '✓', brush_value: '✕' },
   ],
   closing: '* Тествай върху малка площ преди първа употреба на деликатни покрития.',
 };
@@ -266,24 +340,6 @@ export const loofahFaq: FunnelFaqContent = {
     {
       question: 'Безопасна ли е за лице или интимни части?',
       answer: 'Не препоръчваме употреба на лицето или интимните части - кожата там е по-чувствителна и изисква по-нежни средства.',
-      attachment_url: '',
-      attachment_label: '',
-    },
-    {
-      question: 'Подобрява ли кръвообращението или намалява ли целулита?',
-      answer: 'Не - пилингът премахва мъртви клетки и оставя кожата по-гладка на допир, но няма клинични доказателства за ефект върху кръвообращението или целулита.',
-      attachment_url: '',
-      attachment_label: '',
-    },
-    {
-      question: 'Отделя ли колаген или детоксикира ли кожата?',
-      answer: 'Не - това са разпространени, но недоказани твърдения. Луфата е растителна влакнеста структура; реалната ѝ полза е механичното отстраняване на мъртви клетки, не лечебен ефект.',
-      attachment_url: '',
-      attachment_label: '',
-    },
-    {
-      question: 'Антибактериална ли е по природа?',
-      answer: 'Не твърдим това - публикувани изследвания показват, че влажна, зле подсушена луфа може да поддържа бактериален растеж. Затова редовното изплакване и пълното изсъхване между употреби са важни, не самият материал.',
       attachment_url: '',
       attachment_label: '',
     },

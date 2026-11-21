@@ -38,17 +38,618 @@
 }
 
 /*
- * miswak-audience-tabs__tab's icon is an <img> for Miswak (its own
- * bespoke single-color SVG files, recolored via the brightness/invert
- * filter in miswak-landing.css) but an inline <Icon> (fill="currentColor")
- * for loofah, which has no bespoke icon graphics yet — so it needs an
- * explicit `color` instead, harmless to Miswak's <img> tabs since `color`
- * has no effect on image content.
+ * Loofah's audience-claim title stays centered (full width, matching
+ * Miswak's own centered h2 above it), but the body text/sources are
+ * left-aligned inside a column pinned to the same 34rem max-width and
+ * centered position as .miswak-audience-tabs (the icon pill above) on
+ * desktop (by request) — scoped to .loofah-audience-claims so Miswak's
+ * page, which shares the exact same .miswak-audience-claim__title/
+ * .section-lead classes, is untouched.
  */
-.miswak-audience-tabs__tab {
+.loofah-audience-claims .miswak-audience-claim__title {
+  text-align: center;
+}
+
+.loofah-audience-claims .miswak-audience-claim-slide .section-lead,
+.loofah-audience-claims .miswak-audience-claim .section-lead {
+  text-align: left;
+}
+
+.loofah-audience-claims .miswak-audience-claim-slide .d-flex.flex-wrap,
+.loofah-audience-claims .miswak-audience-claim .d-flex.flex-wrap {
+  justify-content: flex-start;
+}
+
+@media (min-width: 768px) {
+  .loofah-audience-claims .miswak-audience-claim-slide .section-lead,
+  .loofah-audience-claims .miswak-audience-claim .section-lead,
+  .loofah-audience-claims .miswak-audience-claim-slide .d-flex.flex-wrap,
+  .loofah-audience-claims .miswak-audience-claim .d-flex.flex-wrap {
+    max-width: 34rem;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* Two side-by-side photos for the plastic-free claim (the only claim with
+   real photography) — .miswak-audience-claim__image's own width: 100%
+   would make each one fill the whole row on its own, so it's overridden
+   here to half width (minus half the gap-3 bootstrap gap) instead. */
+.loofah-audience-claim__images .miswak-audience-claim__image {
+  width: calc(50% - 0.5rem);
+  object-fit: cover;
+  aspect-ratio: 4 / 5;
+}
+
+/* A claim with just one photo (e.g. daily-cleaning) gets it full width
+   instead of half, rather than a lone half-width image floating next to
+   empty space. */
+.loofah-audience-claim__images .miswak-audience-claim__image:only-child {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+/*
+ * "Пътят на едно влакно" — ProductionJourneySection.tsx. One photo +
+ * five accordion rows, built to an exact design brief: left-aligned
+ * header (unlike every other centered section on this page, by request),
+ * ~55/45 photo/rows split on desktop, photo above the rows on mobile.
+ */
+/* Centered, same scale as .section-title elsewhere on the site - was
+   running one size up (fs-2xl/fs-3xl) and left-aligned, unlike every
+   other section intro on this page. */
+.loofah-journey__intro {
+  max-width: 44rem;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+.loofah-journey__intro .section-lead {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.loofah-journey__title {
+  font-size: var(--fs-xl);
+  line-height: 1.15;
+}
+
+@media (min-width: 992px) {
+  .loofah-journey__title {
+    font-size: var(--fs-2xl);
+  }
+}
+
+.loofah-journey__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+@media (min-width: 992px) {
+  .loofah-journey__layout {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--space-7);
+  }
+
+  .loofah-journey__media {
+    flex: 0 0 55%;
+    max-width: 55%;
+  }
+
+  .loofah-journey__steps {
+    flex: 1 1 45%;
+  }
+}
+
+.loofah-journey__photo-frame {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  aspect-ratio: 8 / 5;
+}
+
+@media (min-width: 992px) {
+  .loofah-journey__photo-frame {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+.loofah-journey__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: loofah-journey-fade-in 0.3s ease;
+}
+
+.loofah-journey__photo--placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-border);
+  color: var(--color-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+@keyframes loofah-journey-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.loofah-journey__photo-tag {
+  position: absolute;
+  left: var(--space-3);
+  bottom: var(--space-3);
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 253, 249, 0.85);
+  color: var(--color-forest-dark);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.loofah-journey__steps {
+  position: relative;
+  padding-left: 3.5rem;
+}
+
+/* An svg (not a plain div) so the connecting line can wiggle like a vine
+   stem instead of running perfectly straight - vector-effect keeps the
+   stroke a consistent width even though the viewBox is stretched
+   non-uniformly to match the exact measured height. Threaded straight
+   through the row numbers (not routed around them); .loofah-journey__number
+   below is given its own stacking order so its opaque circle paints over
+   the line wherever the two coincide, rather than the line drawing over it. */
+.loofah-journey__line {
+  position: absolute;
+  left: 1.75rem;
+  width: 1rem;
+  overflow: visible;
+  color: var(--color-forest-light);
+  opacity: 0.45;
+  transition: height 0.7s ease, top 0.3s ease;
+}
+
+.loofah-journey__line.is-settled {
+  transition: height 0.28s ease, top 0.28s ease;
+}
+
+/* Sits on the vine line, left of the row numbers (not on top of them) -
+   marks whichever step is currently open. */
+.loofah-journey__leaf {
+  position: absolute;
+  left: 0.75rem;
+  width: 1rem;
+  height: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-forest-light);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: top 0.7s ease, opacity 0.2s ease;
+}
+
+.loofah-journey__leaf.is-visible {
+  opacity: 1;
+}
+
+.loofah-journey__leaf svg {
+  width: 0.85em;
+  height: 0.85em;
+}
+
+.loofah-journey__leaf.is-settled {
+  transition: top 0.28s ease;
+}
+
+.loofah-journey__row {
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* first-of-type, not first-child: .loofah-journey__line/__leaf (both
+   <span>) are earlier siblings in the DOM than the row <div>s, so
+   first-child would never match any row. */
+.loofah-journey__row:first-of-type {
+  border-top: 1px solid var(--color-border);
+}
+
+.loofah-journey__row-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 3.5rem;
+  padding: var(--space-3) 0;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Taller rows on desktop so the five of them, closed, span roughly the
+   same height as the photo beside them instead of leaving empty space
+   below - must come after the base rule above to win the cascade. */
+@media (min-width: 992px) {
+  .loofah-journey__row-header {
+    min-height: 6rem;
+  }
+}
+
+.loofah-journey__number {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  margin-left: -2.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--color-muted);
+  background-color: var(--color-surface);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.loofah-journey__row-header.is-active .loofah-journey__number {
+  color: var(--color-terracotta);
+  border-color: var(--color-terracotta);
+}
+
+.loofah-journey__row-title {
+  flex: 1 1 auto;
+  font-family: var(--font-body);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--color-forest-dark);
+  transition: color 0.15s ease;
+}
+
+.loofah-journey__row-header:hover .loofah-journey__row-title {
+  color: var(--color-forest);
+}
+
+.loofah-journey__toggle {
+  flex: 0 0 auto;
+  font-size: var(--fs-lg);
+  font-weight: 400;
+  color: var(--color-muted);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.loofah-journey__row-header:hover .loofah-journey__toggle,
+.loofah-journey__row-header.is-active .loofah-journey__toggle {
+  opacity: 1;
+}
+
+.loofah-journey__row-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.28s ease;
+}
+
+.loofah-journey__row-body.is-open {
+  grid-template-rows: 1fr;
+}
+
+.loofah-journey__row-body-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.loofah-journey__row-text {
+  max-width: 34rem;
+  padding-bottom: var(--space-4);
+  font-size: var(--fs-md);
+  color: var(--color-muted);
+}
+
+.loofah-journey__closing {
+  margin-top: var(--space-6);
+  max-width: 44rem;
+  font-size: var(--fs-sm);
+  font-style: italic;
+  color: var(--color-muted-light);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loofah-journey__line,
+  .loofah-journey__leaf,
+  .loofah-journey__number,
+  .loofah-journey__row-title,
+  .loofah-journey__toggle,
+  .loofah-journey__row-body,
+  .loofah-journey__photo {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Capped and centered rather than stretched full-width - at full width its
+   baked-in eyebrow text read much larger than the site's own
+   .section-eyebrow text; capped so it settles close to that same size. */
+.loofah-origin-banner {
+  display: block;
+  width: 100%;
+  max-width: 68rem;
+  height: auto;
+  margin: 0 auto;
+  border-radius: var(--radius-lg);
+}
+
+/*
+ * "Употреба и грижа" — CareSection.tsx. Built to an exact design brief.
+ * On mobile, intro/toggle/media/steps are 4 siblings in one grid so they
+ * can be reordered via grid-area (toggle sits between the photo and the
+ * steps) - .loofah-care__right is `display: contents` there so it drops
+ * out of the box tree and its toggle/steps children act as direct grid
+ * items. On desktop the intro still spans the full width, but toggle and
+ * steps are stacked in normal flow inside .loofah-care__right, which
+ * pairs with the photo as a single (non-row-spanning) grid cell - an
+ * earlier version had the photo spanning two rows beside a separate
+ * toggle row, which left a tall gap under the toggle whenever the photo
+ * needed more height than the toggle's own row.
+ */
+/* Tighter top padding than .funnel-page .section's uniform offset -
+   stacked against OriginSection's own bottom padding, the default left a
+   noticeably bigger gap here than between other sections on this page.
+   Matches .funnel-page .section's own specificity (two classes) since
+   that rule is explicitly written to beat any single-class section rule
+   - see its comment in funnel.css. */
+.funnel-page .loofah-care {
+  padding-top: var(--space-2);
+}
+
+.loofah-care__layout {
+  display: grid;
+  grid-template-areas: 'intro' 'media' 'toggle' 'steps';
+  gap: var(--space-5);
+}
+
+.loofah-care__right {
+  display: contents;
+}
+
+@media (min-width: 992px) {
+  .loofah-care__layout {
+    grid-template-columns: 42% 1fr;
+    grid-template-areas:
+      'intro intro'
+      'media right';
+    column-gap: var(--space-7);
+    row-gap: var(--space-4);
+    align-items: start;
+  }
+
+  .loofah-care__right {
+    display: flex;
+    flex-direction: column;
+    grid-area: right;
+  }
+}
+
+.loofah-care__intro {
+  grid-area: intro;
+  text-align: center;
+}
+
+.loofah-care__title {
+  font-size: var(--fs-xl);
+  line-height: 1.15;
+  max-width: 34rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (min-width: 992px) {
+  .loofah-care__title {
+    font-size: var(--fs-2xl);
+    max-width: 40rem;
+  }
+}
+
+.loofah-care__subtitle {
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: var(--space-5);
+}
+
+.loofah-care__toggle {
+  grid-area: toggle;
+  display: flex;
+  align-self: start;
+  gap: 0.25rem;
+  padding: 0.35rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+}
+
+@media (min-width: 992px) {
+  .loofah-care__toggle {
+    align-self: center;
+    margin-top: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+}
+
+.loofah-care__toggle-tab {
+  flex: 1 1 50%;
+  padding: 0.6rem 2.5rem;
+  border: none;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  font-family: var(--font-heading);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--color-muted);
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.loofah-care__toggle-tab.is-active {
+  background-color: var(--color-forest-dark);
+  color: #fff;
+}
+
+.loofah-care__media {
+  grid-area: media;
+}
+
+.loofah-care__photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+  animation: loofah-journey-fade-in 0.2s ease;
+}
+
+@media (min-width: 992px) {
+  .loofah-care__photo {
+    aspect-ratio: 3 / 4;
+  }
+}
+
+.loofah-care__steps {
+  grid-area: steps;
+}
+
+.loofah-care__step {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.loofah-care__step:first-child {
+  padding-top: 0;
+}
+
+.loofah-care__step-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 6.5rem;
+  height: 6.5rem;
+  margin-top: var(--space-3);
+}
+
+.loofah-care__step-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.loofah-care__step-title {
+  margin-bottom: 0.25rem;
+  font-family: var(--font-heading);
+  font-size: var(--fs-md);
+  font-weight: 700;
   color: var(--color-forest-dark);
 }
 
-.miswak-audience-tabs__tab.is-active {
-  color: #fff;
+.loofah-care__step-number {
+  color: var(--color-terracotta);
+}
+
+.loofah-care__step-text {
+  margin-bottom: 0;
+  font-size: var(--fs-sm);
+  color: var(--color-muted);
+}
+
+.loofah-care__schedule {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: rgba(142, 148, 103, 0.16);
+}
+
+@media (min-width: 576px) {
+  .loofah-care__schedule {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.loofah-care__schedule-item {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--color-forest-dark);
+}
+
+.loofah-care__schedule-divider {
+  display: none;
+}
+
+@media (min-width: 576px) {
+  .loofah-care__schedule-divider {
+    display: block;
+    width: 1px;
+    align-self: stretch;
+    background-color: var(--color-border);
+  }
+}
+
+.loofah-care__mold-warning {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-xs);
+  color: var(--color-muted-light);
+}
+
+.loofah-care__expandable {
+  margin-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-3);
+}
+
+.loofah-care__expandable-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  color: var(--color-forest-dark);
+  cursor: pointer;
+}
+
+.loofah-care__expandable-body {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-sm);
+  color: var(--color-muted);
+}
+
+.loofah-care__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.loofah-care__cta {
+  width: 100%;
+  max-width: 34rem;
 }

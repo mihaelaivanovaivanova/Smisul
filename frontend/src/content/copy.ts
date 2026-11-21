@@ -516,6 +516,10 @@ export const cart = {
     adding: 'Добавяне…',
     addError: 'Неуспешно добавяне.',
   },
+  /** The Lavera toothpaste's own cart-drawer offer, shown only once a kit is in the cart — see UpsellCard's `heading` override and CartDrawer.tsx. */
+  kitUpsell: {
+    heading: 'Добави паста с мисвак за вкъщи',
+  },
   freeShipping: {
     remaining: (amount: string) => `Още ${amount} до БЕЗПЛАТНА доставка!`,
     unlockedPrefix: 'Безплатна доставка',
@@ -656,6 +660,8 @@ export const checkout = {
     title: 'Преглед на поръчката',
     itemsHeading: 'Артикули',
     upsellHeading: 'Добави към поръчката',
+    /** The Lavera toothpaste's unconditional checkout cross-sell — separate section from upsellHeading above, which stays Miswak-gated. */
+    crossSellHeading: 'Мисвак през деня. Lavera сутрин и вечер.',
     customerHeading: 'Данни за поръчката',
     addressHeading: 'Адрес за доставка',
     billingAddressHeading: 'Адрес за фактуриране',

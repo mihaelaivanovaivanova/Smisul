@@ -95,6 +95,16 @@ class CartService
     private const UPSELL_MISWAK_SLUG = 'miswak';
 
     /**
+     * The Lavera toothpaste's own product - deliberately NOT part of
+     * UPSELL_PRODUCT_SLUGS above: its two offer placements (see
+     * kitUpsellOffer() and checkoutCrossSellOffer() below) use their own,
+     * independent eligibility rules instead of "Miswak already in cart",
+     * and must never be affected by changes to that list or its settings
+     * toggles.
+     */
+    private const KIT_UPSELL_PRODUCT_SLUG = 'lavera-complete-care';
+
+    /**
      * Per-product admin kill switch (Settings -> General -> "Show ... in
      * upsell") for when a product in UPSELL_PRODUCT_SLUGS is out of stock
      * but the admin doesn't want to lose its configured upsell_amount by
@@ -588,5 +598,90 @@ class CartService
         }
 
         return $offers;
+    }
+
+    /**
+     * True when the cart already has a kit line (cart_items.bundle_id) -
+     * any kit, not a specific one. Used by kitUpsellOffer() below; separate
+     * from cartHasProductViaKit() above, which instead checks whether a
+     * *specific product* is bundled inside a kit already in the cart.
+     */
+    private function cartHasAnyBundle(Cart $cart): bool
+    {
+        return $cart->items()->whereNotNull('bundle_id')->exists();
+    }
+
+    /**
+     * Builds a single upsell-shaped offer for an arbitrary product slug -
+     * the same product/variant/price resolution upsellOffers() does per
+     * slug in its loop, extracted so kitUpsellOffer() and
+     * checkoutCrossSellOffer() below can reuse it without the Miswak-gated
+     * method above ever being touched. Returns null for any of the same
+     * reasons a slug gets skipped there: not found, already in the cart, no
+     * upsell_amount configured, or out of stock.
+     *
+     * @return array{product: Product, variant: ProductVariant, price: Price}|null
+     */
+    private function offerForSlug(Cart $cart, string $slug): ?array
+    {
+        if ($this->cartHasProduct($cart, $slug)) {
+            return null;
+        }
+
+        $product = Product::with(['variants.prices', 'variants.inventory', 'primaryMedia'])
+            ->where('slug', $slug)
+            ->first();
+
+        $variant = $product?->variants->firstWhere('is_default', true) ?? $product?->variants->first();
+        $price = $variant?->priceFor($cart->currency);
+
+        if ($product === null || $variant === null || $price === null || $price->upsell_amount === null) {
+            return null;
+        }
+
+        if (! ($variant->inventory?->isInStock() ?? false)) {
+            return null;
+        }
+
+        return ['product' => $product, 'variant' => $variant, 'price' => $price];
+    }
+
+    /**
+     * The Lavera toothpaste's cart-drawer offer - eligible only once the
+     * cart already contains a kit (any kit), per the storefront's own
+     * positioning: Miswak alone keeps showing the existing bamboo-case/
+     * tongue-scraper upsell above, unchanged; a kit buyer additionally sees
+     * the toothpaste, since both accessories are already included in every
+     * kit (see cartHasProductViaKit()) while the toothpaste never is.
+     *
+     * @return list<array{product: Product, variant: ProductVariant, price: Price}>
+     */
+    public function kitUpsellOffer(Cart $cart): array
+    {
+        if (! $this->cartHasAnyBundle($cart)) {
+            return [];
+        }
+
+        $offer = $this->offerForSlug($cart, self::KIT_UPSELL_PRODUCT_SLUG);
+
+        return $offer !== null ? [$offer] : [];
+    }
+
+    /**
+     * The Lavera toothpaste's checkout cross-sell offer - unconditional
+     * (no cart-contents gate at all, unlike every other offer this class
+     * builds): shown on the checkout review step regardless of what's in
+     * the cart, as a last-chance cross-sell "through all other products".
+     * Still skipped once the toothpaste itself is already in the cart, has
+     * no upsell_amount configured, or is out of stock - offering something
+     * already owned or unbuyable helps no one.
+     *
+     * @return list<array{product: Product, variant: ProductVariant, price: Price}>
+     */
+    public function checkoutCrossSellOffer(Cart $cart): array
+    {
+        $offer = $this->offerForSlug($cart, self::KIT_UPSELL_PRODUCT_SLUG);
+
+        return $offer !== null ? [$offer] : [];
     }
 }

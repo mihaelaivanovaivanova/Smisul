@@ -6,7 +6,7 @@ import { useAsync } from '../hooks/useAsync';
 import * as checkoutApi from '../api/checkout';
 import { fetchShippingMethods, fetchShippingOffices, fetchLegalDocuments, fetchSettlements, fetchPaymentMethods } from '../api/checkout';
 import type { DiscountCodeValidation } from '../api/checkout';
-import { fetchCartUpsell } from '../api/cart';
+import { fetchCartUpsell, fetchCheckoutCrossSell } from '../api/cart';
 import { fetchPublicSettings } from '../api/settings';
 import { initiatePayment, recordPaymentReturn } from '../api/payment';
 import { trackBeginCheckout } from '../services/analytics';
@@ -67,6 +67,16 @@ export default function CheckoutPage() {
   // as CartDrawer.tsx's own fetch.
   const { data: upsellOffers } = useAsync(
     () => (step === REVIEW_STEP ? fetchCartUpsell() : Promise.resolve([])),
+    [step, cart],
+    '',
+  );
+
+  // The Lavera toothpaste's checkout-only cross-sell — unconditional, shown
+  // regardless of what's in the cart (see backend's CartService::
+  // checkoutCrossSellOffer()). Fetched independently of upsellOffers above,
+  // which stays gated on Miswak being in the cart.
+  const { data: crossSellOffers } = useAsync(
+    () => (step === REVIEW_STEP ? fetchCheckoutCrossSell() : Promise.resolve([])),
     [step, cart],
     '',
   );
@@ -644,6 +654,8 @@ export default function CheckoutPage() {
                     errors={errors}
                     upsellOffers={upsellOffers ?? []}
                     onAddUpsell={addItem}
+                    crossSellOffers={crossSellOffers ?? []}
+                    onAddCrossSell={addItem}
                     freeShippingThreshold={freeShippingThreshold}
                   />
                 )}

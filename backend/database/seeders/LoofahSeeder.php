@@ -22,9 +22,9 @@ use Illuminate\Support\Facades\Storage;
  * variants (1/2/3) so the storefront's LoofahLandingPage can offer the same
  * buy-more-save-more package selector the Miswak funnel uses.
  *
- * No real photography yet - seeded with the same placeholder SVG
- * convention ProductSeeder/MiswakAccessoriesSeeder use for products
- * without real photos (seedImage() below).
+ * Real product photography (database/seeders/assets/products/), same
+ * convention MiswakAccessoriesSeeder.php's case/scraper use - replaces
+ * the placeholder SVG gallery this seeder shipped with initially.
  *
  * Re-running this seeder (with or without migrate:fresh first) is safe:
  * every write is an updateOrCreate keyed on a stable identifier (slug,
@@ -101,10 +101,11 @@ class LoofahSeeder extends Seeder
                     'og_title' => 'Луфа гъба за съдове',
                     'og_description' => '100% натурална луфа гъба за миене на съдове - без пластмаса, биоразградима.',
                 ],
-                'images' => [
-                    'Луфа гъба за съдове - изглед отпред',
-                    'Луфа гъба за съдове - изглед отстрани',
-                    'Луфа гъба за съдове в употреба',
+                'real_images' => [
+                    ['file' => 'lufa-gaba-za-sadove-1.jpg', 'alt' => 'Кръгла луфа гъба за съдове с каишка за окачване'],
+                    ['file' => 'lufa-gaba-za-sadove-2.jpg', 'alt' => 'Две кръгли луфа гъби за съдове, изглед отгоре'],
+                    ['file' => 'lufa-gaba-za-sadove-3.jpg', 'alt' => 'Кръгли луфа гъби за съдове в различни размери'],
+                    ['file' => 'lufa-gaba-za-sadove-4.jpg', 'alt' => 'Кръгла луфа гъба за съдове, изглед под ъгъл'],
                 ],
             ],
 
@@ -167,10 +168,12 @@ class LoofahSeeder extends Seeder
                     'og_title' => 'Естествена луфа с въженце',
                     'og_description' => 'Естествена луфа с памучно въженце за баня и тяло - нежен пилинг, 100% биоразградима.',
                 ],
-                'images' => [
-                    'Естествена луфа с въженце - изглед отпред',
-                    'Естествена луфа с въженце, провесена за сушене',
-                    'Естествена луфа с въженце в употреба',
+                'real_images' => [
+                    ['file' => 'lufa-s-vazhentse-1.jpg', 'alt' => 'Три естествени луфи с въженце и текстилен етикет'],
+                    ['file' => 'lufa-s-vazhentse-2.jpg', 'alt' => 'Естествена луфа с въженце, окачена в банята'],
+                    ['file' => 'lufa-s-vazhentse-3.jpg', 'alt' => 'Естествена луфа с въженце, близък план'],
+                    ['file' => 'lufa-s-vazhentse-4.jpg', 'alt' => 'Естествена луфа с въженце, изглед отпред'],
+                    ['file' => 'lufa-s-vazhentse-5.jpg', 'alt' => 'Естествена луфа с въженце в употреба по време на баня'],
                 ],
             ],
         ];
@@ -222,16 +225,44 @@ class LoofahSeeder extends Seeder
             $product->seo()->updateOrCreate([], $definition['seo']);
         }
 
-        foreach ($definition['images'] as $index => $altText) {
-            $this->seedImage($product, $definition, $index, $altText);
+        if (isset($definition['real_images'])) {
+            // One-time cleanup: this product was originally seeded with
+            // placeholder SVGs (seedImage() below) before real photography
+            // existed - remove those rows/files so the gallery doesn't show
+            // both. Safe to run every time: a no-op once the placeholders
+            // are gone.
+            $this->removePlaceholderImages($product, $definition);
+
+            foreach ($definition['real_images'] as $index => $image) {
+                $this->seedRealImage($product, $image['file'], $image['alt'], $index, $index === 0);
+            }
+        } else {
+            foreach ($definition['images'] as $index => $altText) {
+                $this->seedImage($product, $definition, $index, $altText);
+            }
         }
     }
 
     /**
-     * Placeholder SVG gallery image, same convention ProductSeeder/
-     * MiswakAccessoriesSeeder use for products without real photos yet -
-     * swap for seedRealImage() (see MiswakAccessoriesSeeder) once real
-     * product photography exists.
+     * @param  array<string, mixed>  $definition
+     */
+    private function removePlaceholderImages(Product $product, array $definition): void
+    {
+        $placeholders = $product->media()
+            ->where('mime_type', 'image/svg+xml')
+            ->where('path', 'like', "products/{$definition['slug']}-%.svg")
+            ->get();
+
+        foreach ($placeholders as $placeholder) {
+            Storage::disk('public')->delete($placeholder->path);
+            $placeholder->delete();
+        }
+    }
+
+    /**
+     * Placeholder SVG gallery image, same convention ProductSeeder uses for
+     * products without real photos yet - see seedRealImage() below for the
+     * real-photography counterpart this seeder now uses for both products.
      *
      * @param  array<string, mixed>  $definition
      */
@@ -254,5 +285,42 @@ class LoofahSeeder extends Seeder
                 'is_primary' => $index === 0,
             ],
         );
+    }
+
+    /**
+     * Real product photography, copied from database/seeders/assets/products/
+     * - same pattern as MiswakAccessoriesSeeder.php's own seedRealImage().
+     * Keyed on the real filename so updateOrCreate stays idempotent across
+     * reseeds.
+     */
+    private function seedRealImage(Product $product, string $sourceFilename, string $altText, int $sortOrder, bool $isPrimary): void
+    {
+        $sourcePath = __DIR__."/assets/products/{$sourceFilename}";
+        $contents = file_get_contents($sourcePath);
+        $path = "products/{$sourceFilename}";
+
+        Storage::disk('public')->put($path, $contents);
+
+        Media::updateOrCreate(
+            ['mediable_type' => Product::class, 'mediable_id' => $product->id, 'path' => $path],
+            [
+                'disk' => 'public',
+                'filename' => $sourceFilename,
+                'mime_type' => $this->imageMimeTypeFor($sourceFilename),
+                'size' => Storage::disk('public')->size($path),
+                'alt_text' => $altText,
+                'sort_order' => $sortOrder,
+                'is_primary' => $isPrimary,
+            ],
+        );
+    }
+
+    private function imageMimeTypeFor(string $path): string
+    {
+        return match (strtolower(pathinfo($path, PATHINFO_EXTENSION))) {
+            'png' => 'image/png',
+            'webp' => 'image/webp',
+            default => 'image/jpeg',
+        };
     }
 }

@@ -216,6 +216,11 @@ Route::prefix('v1')->group(function () {
     Route::prefix('cart')->group(function () {
         Route::get('/', [CartController::class, 'show'])->name('cart.show');
         Route::get('/upsell', [CartController::class, 'upsell'])->name('cart.upsell');
+        // Lavera toothpaste's two offer placements - independent of the
+        // Miswak-gated /upsell above (see CartService::kitUpsellOffer()/
+        // checkoutCrossSellOffer()).
+        Route::get('/kit-upsell', [CartController::class, 'kitUpsell'])->name('cart.kit-upsell');
+        Route::get('/cross-sell', [CartController::class, 'crossSell'])->name('cart.cross-sell');
         Route::post('/items', [CartController::class, 'storeItem'])->name('cart.items.store');
         // Kits only - once added, a kit line is updated/removed via the
         // same /items/{item} routes as any other line.

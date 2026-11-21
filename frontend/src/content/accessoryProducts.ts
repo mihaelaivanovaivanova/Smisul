@@ -8,3 +8,13 @@
  */
 export const BAMBOO_CASE_SLUG = 'bambukov-keis-za-miswak';
 export const TONGUE_SCRAPER_SLUG = 'stargalka-za-ezik';
+
+/**
+ * The Lavera Complete Care toothpaste (seeded by LaveraToothpasteSeeder.php)
+ * - also uses the lean AccessoryProductPage.tsx layout (see
+ * ToothpastePage.tsx), but has no cross-sell card of its own (its two offer
+ * placements are the cart drawer's kit-gated upsell and the checkout
+ * review's cross-sell - see CartService::kitUpsellOffer()/
+ * checkoutCrossSellOffer() - neither of which is an AccessoryCrossSell).
+ */
+export const TOOTHPASTE_SLUG = 'lavera-complete-care';

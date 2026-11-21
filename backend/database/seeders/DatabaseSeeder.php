@@ -44,6 +44,10 @@ class DatabaseSeeder extends Seeder
         // Independent product line (no shared variants with Miswak) - order
         // relative to the kits above doesn't matter.
         $this->call(LoofahSeeder::class);
+        // Independent product (no shared variants with Miswak/the kits/
+        // loofah) - order relative to any of the above doesn't matter.
+        $this->call(LaveraToothpasteSeeder::class);
         $this->call(ReviewSeeder::class);
+        $this->call(LoofahReviewSeeder::class);
     }
 }

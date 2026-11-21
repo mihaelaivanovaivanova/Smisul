@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { fetchOrderReviewIdentity } from '../api/checkout';
 import { useProduct } from '../hooks/useProduct';
 import { useSettings } from '../hooks/useSettings';
@@ -30,10 +30,11 @@ import MiswakLandingPage from './MiswakLandingPage';
 import LoofahLandingPage from './LoofahLandingPage';
 import BambooCasePage from './BambooCasePage';
 import ScraperPage from './ScraperPage';
+import ToothpastePage from './ToothpastePage';
 import OnePersonKitPage, { ONE_PERSON_KIT_SLUG } from './OnePersonKitPage';
 import TwoPersonKitPage, { TWO_PERSON_KIT_SLUG } from './TwoPersonKitPage';
-import { BAMBOO_CASE_SLUG, TONGUE_SCRAPER_SLUG } from '../content/accessoryProducts';
-import { LOOFAH_BATH_SLUG, LOOFAH_KITCHEN_SLUG } from '../content/loofahProducts';
+import { BAMBOO_CASE_SLUG, TONGUE_SCRAPER_SLUG, TOOTHPASTE_SLUG } from '../content/accessoryProducts';
+import { LOOFAH_BATH_SLUG, LOOFAH_KITCHEN_SLUG, LOOFAH_SLUG } from '../content/loofahProducts';
 import { buildBreadcrumbJsonLd } from '../services/structuredData';
 import { breadcrumbLabels, funnelAssurance, product as productCopy, seo } from '../content/copy';
 import type { ProductVariant } from '../types/product';
@@ -52,8 +53,16 @@ export default function ProductPage() {
     return <MiswakLandingPage />;
   }
 
+  if (slug === LOOFAH_SLUG) {
+    return <LoofahLandingPage />;
+  }
+
+  // The two real catalog slugs still exist in the backend (two separate
+  // Products - see loofahProducts.ts), but the only public address for the
+  // funnel page is /products/lufa - redirect rather than let either resolve
+  // to the plain generic product template.
   if (slug === LOOFAH_KITCHEN_SLUG || slug === LOOFAH_BATH_SLUG) {
-    return <LoofahLandingPage initialSlug={slug} />;
+    return <Navigate to={`/products/${LOOFAH_SLUG}`} replace />;
   }
 
   if (slug === BAMBOO_CASE_SLUG) {
@@ -62,6 +71,10 @@ export default function ProductPage() {
 
   if (slug === TONGUE_SCRAPER_SLUG) {
     return <ScraperPage />;
+  }
+
+  if (slug === TOOTHPASTE_SLUG) {
+    return <ToothpastePage />;
   }
 
   if (slug === ONE_PERSON_KIT_SLUG) {

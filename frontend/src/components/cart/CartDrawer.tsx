@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useCart } from '../../hooks/useCart';
 import { useAsync } from '../../hooks/useAsync';
 import { getErrorMessage } from '../../api/errors';
-import { fetchCartUpsell } from '../../api/cart';
+import { fetchCartUpsell, fetchKitUpsell } from '../../api/cart';
 import { fetchPublicSettings } from '../../api/settings';
 import { formatPrice } from '../../services/productCatalog';
 import { getCartItemDisplay } from '../../services/cartItemDisplay';
@@ -33,6 +33,16 @@ export default function CartDrawer() {
   // client-side.
   const { data: upsellOffers } = useAsync(
     () => (isDrawerOpen ? fetchCartUpsell() : Promise.resolve([])),
+    [isDrawerOpen, cart],
+    '',
+  );
+
+  // The Lavera toothpaste's own offer — eligible only once a kit is already
+  // in the cart (see backend's CartService::kitUpsellOffer()). Fetched the
+  // same way as upsellOffers above but entirely independent of it: adding
+  // or removing a kit never affects the Miswak-gated offers, and vice versa.
+  const { data: kitUpsellOffers } = useAsync(
+    () => (isDrawerOpen ? fetchKitUpsell() : Promise.resolve([])),
     [isDrawerOpen, cart],
     '',
   );
@@ -116,6 +126,16 @@ export default function CartDrawer() {
 
             {(upsellOffers ?? []).map((offer) => (
               <UpsellCard key={offer.variant_id} offer={offer} onAdd={addItem} onNavigate={closeDrawer} />
+            ))}
+
+            {(kitUpsellOffers ?? []).map((offer) => (
+              <UpsellCard
+                key={offer.variant_id}
+                offer={offer}
+                heading={cartCopy.kitUpsell.heading}
+                onAdd={addItem}
+                onNavigate={closeDrawer}
+              />
             ))}
 
             <div className="cart-drawer__footer">

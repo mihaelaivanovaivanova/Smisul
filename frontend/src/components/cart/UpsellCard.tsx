@@ -14,6 +14,8 @@ interface UpsellCardProps {
   onNavigate?: () => void;
   /** Extra class(es) on the card's root element — e.g. a standalone bordered look outside the drawer (checkout review, product pages). */
   className?: string;
+  /** Overrides cartCopy.upsell.heading — e.g. the Lavera toothpaste's own pitch, distinct from the default "pairs well with Miswak" line. */
+  heading?: string;
 }
 
 /**
@@ -24,7 +26,7 @@ interface UpsellCardProps {
  * Extracted from CartDrawer.tsx's own CartUpsell so every placement renders
  * the exact same card instead of three near-duplicates.
  */
-export default function UpsellCard({ offer, onAdd, onAdded, onNavigate, className = '' }: UpsellCardProps) {
+export default function UpsellCard({ offer, onAdd, onAdded, onNavigate, className = '', heading }: UpsellCardProps) {
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -62,7 +64,7 @@ export default function UpsellCard({ offer, onAdd, onAdded, onNavigate, classNam
       )}
 
       <div className="cart-drawer-upsell__body">
-        <div className="cart-drawer-upsell__heading">{cartCopy.upsell.heading}</div>
+        <div className="cart-drawer-upsell__heading">{heading ?? cartCopy.upsell.heading}</div>
         {href ? (
           <Link to={href} className="cart-drawer-upsell__name" onClick={onNavigate}>
             {product.name}

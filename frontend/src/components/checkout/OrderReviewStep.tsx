@@ -4,7 +4,7 @@ import UpsellCard from '../cart/UpsellCard';
 import FreeShippingBar from '../cart/FreeShippingBar';
 import { formatPrice } from '../../services/productCatalog';
 import { getCartItemLabel } from '../../services/cartItemDisplay';
-import { checkout as checkoutCopy } from '../../content/copy';
+import { cart as cartCopy, checkout as checkoutCopy } from '../../content/copy';
 import type { Cart, CartUpsellOffer } from '../../types/cart';
 import type { CustomerInfo, LegalDocument, ShippingAddress, ShippingMethod, ShippingOffice } from '../../types/checkout';
 
@@ -25,6 +25,9 @@ interface OrderReviewStepProps {
   /** Last-chance cross-sell offers (see CartService::upsellOffers()) — empty once none are eligible. */
   upsellOffers: CartUpsellOffer[];
   onAddUpsell: (productVariantId: number, quantity: number, isUpsell?: boolean) => Promise<void>;
+  /** The Lavera toothpaste's unconditional cross-sell (see CartService::checkoutCrossSellOffer()) — independent of upsellOffers above, always empty or one offer. */
+  crossSellOffers: CartUpsellOffer[];
+  onAddCrossSell: (productVariantId: number, quantity: number, isUpsell?: boolean) => Promise<void>;
   /** Whole-EUR cart subtotal that unlocks free shipping — admin-configured. 0 hides the progress nudge entirely (see FreeShippingBar.tsx). */
   freeShippingThreshold: number;
 }
@@ -45,6 +48,8 @@ export default function OrderReviewStep({
   errors,
   upsellOffers,
   onAddUpsell,
+  crossSellOffers,
+  onAddCrossSell,
   freeShippingThreshold,
 }: OrderReviewStepProps) {
   // For office/locker pickup, the actual delivery destination is the
@@ -69,6 +74,23 @@ export default function OrderReviewStep({
       {freeShippingThreshold > 0 && (
         <div className="mb-4">
           <FreeShippingBar threshold={freeShippingThreshold} subtotal={cart.totals.subtotal} />
+        </div>
+      )}
+
+      {crossSellOffers.length > 0 && (
+        <div className="mb-4">
+          <h2 className="h6 mb-3">{checkoutCopy.review.crossSellHeading}</h2>
+          <div className="d-flex flex-column gap-2">
+            {crossSellOffers.map((offer) => (
+              <UpsellCard
+                key={offer.variant_id}
+                offer={offer}
+                heading={cartCopy.kitUpsell.heading}
+                onAdd={onAddCrossSell}
+                className="cart-drawer-upsell--card"
+              />
+            ))}
+          </div>
         </div>
       )}
 

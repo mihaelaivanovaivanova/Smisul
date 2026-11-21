@@ -99,3 +99,24 @@ export async function fetchCartUpsell(): Promise<CartUpsellOffer[]> {
   const { data } = await apiClient.get<{ data: CartUpsellOffer[] }>('/cart/upsell', { headers: guestTokenHeaders() });
   return data.data;
 }
+
+/**
+ * The Lavera toothpaste's cart-drawer offer - eligible only once a kit is
+ * already in the cart (see backend's CartService::kitUpsellOffer()).
+ * Independent of fetchCartUpsell() above: the Miswak-gated bamboo-case/
+ * tongue-scraper offers keep showing there unchanged regardless of this one.
+ */
+export async function fetchKitUpsell(): Promise<CartUpsellOffer[]> {
+  const { data } = await apiClient.get<{ data: CartUpsellOffer[] }>('/cart/kit-upsell', { headers: guestTokenHeaders() });
+  return data.data;
+}
+
+/**
+ * The Lavera toothpaste's checkout-only cross-sell - unconditional, shown
+ * on the review step regardless of what's in the cart (see backend's
+ * CartService::checkoutCrossSellOffer()).
+ */
+export async function fetchCheckoutCrossSell(): Promise<CartUpsellOffer[]> {
+  const { data } = await apiClient.get<{ data: CartUpsellOffer[] }>('/cart/cross-sell', { headers: guestTokenHeaders() });
+  return data.data;
+}

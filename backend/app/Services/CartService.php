@@ -465,7 +465,23 @@ class CartService
     {
         $slug = $variant->product?->slug;
 
-        if ($slug === null || ! in_array($slug, self::UPSELL_PRODUCT_SLUGS, true) || ! $this->isUpsellProductEnabled($slug)) {
+        if ($slug === null) {
+            return false;
+        }
+
+        // The Lavera toothpaste's own, unconditional rule — mirrors
+        // checkoutCrossSellOffer() below, which offers it at upsell_amount
+        // regardless of cart contents. The cart drawer's kit-gated card
+        // (kitUpsellOffer()) is a strictly narrower case of this, so
+        // anything reaching addItem() with this slug was already shown at
+        // this price by one of the two offer builders. Deliberately
+        // independent of UPSELL_PRODUCT_SLUGS/isUpsellProductEnabled below —
+        // see KIT_UPSELL_PRODUCT_SLUG's own comment.
+        if ($slug === self::KIT_UPSELL_PRODUCT_SLUG) {
+            return true;
+        }
+
+        if (! in_array($slug, self::UPSELL_PRODUCT_SLUGS, true) || ! $this->isUpsellProductEnabled($slug)) {
             return false;
         }
 

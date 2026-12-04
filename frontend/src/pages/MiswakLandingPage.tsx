@@ -14,6 +14,7 @@ import LoadingState from '../components/LoadingState';
 import ErrorState from '../components/ErrorState';
 import Seo from '../components/Seo';
 import PurchasePanel from '../components/miswak-landing/PurchasePanel';
+import SmisulWinterEffect from '../components/miswak-landing/SmisulWinterEffect';
 import AudienceClaimsSection from '../components/miswak-landing/AudienceClaimsSection';
 import ExpertsSection from '../components/miswak-landing/ExpertsSection';
 import ExpertCardsSection from '../components/miswak-landing/ExpertCardsSection';
@@ -226,6 +227,8 @@ export default function MiswakLandingPage() {
         ogType="product"
         jsonLd={[buildBreadcrumbJsonLd(breadcrumbItems)]}
       />
+
+      {publicSettings?.winter_effect_enabled !== false && <SmisulWinterEffect />}
 
       <PurchasePanel
         product={product}

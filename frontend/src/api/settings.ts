@@ -25,6 +25,10 @@ export interface PublicSettings {
   /** Admin-configurable via the General tab - see PromoStickyBar.tsx, the site-wide sticky bar under the header. */
   promo_banner_enabled: boolean;
   promo_banner_message: string | null;
+  /** Admin-configurable via the General tab - one master switch for the whole Christmas promo package: XmasPopup.tsx, ChristmasOrnamentPromo.tsx and its ChristmasTermsModal.tsx. Independent of the XMAS10 discount code's own is_active flag. */
+  xmas_promo_enabled: boolean;
+  /** Admin-configurable via the General tab - independent master switch for the decorative snowfall/frost canvas (SmisulWinterEffect.tsx) on the Miswak page, separate from xmas_promo_enabled above. */
+  winter_effect_enabled: boolean;
   /** Fallback used by <Seo> whenever a page doesn't set its own title/description/OG image. */
   default_meta_title: string | null;
   default_meta_description: string | null;

@@ -60,6 +60,25 @@ class SettingsSeeder extends Seeder
             ['key' => 'general.promo_banner_enabled', 'group' => 'general', 'type' => 'boolean', 'label' => 'Show sticky promo banner under header', 'value' => '1'],
             ['key' => 'general.promo_banner_message', 'group' => 'general', 'type' => 'string', 'label' => 'Sticky promo banner message', 'value' => '!!! -10% на всички продукти с промо код BLACKN10 !!!'],
 
+            // One master switch for the whole Christmas promo package: the
+            // discount popup (XmasPopup.tsx, shown once 2.5s after load),
+            // the ornament giveaway block on the Miswak page
+            // (ChristmasOrnamentPromo.tsx) and its "Виж условията" terms
+            // modal (ChristmasTermsModal.tsx, only reachable through the
+            // block's own button, so it needs no separate flag). Independent
+            // of the XMAS10 discount code's own is_active flag (Admin ->
+            // Discount Codes): turning this off only hides these, the code
+            // (if still active there) stays redeemable for anyone who
+            // already has it.
+            ['key' => 'general.xmas_promo_enabled', 'group' => 'general', 'type' => 'boolean', 'label' => 'Show Christmas promo (discount popup, gift block & terms)', 'value' => '1'],
+
+            // Independent of xmas_promo_enabled above — this is just the
+            // decorative snowfall + edge-frost canvas on the Miswak page
+            // (SmisulWinterEffect.tsx), so it can be turned off on its own
+            // (e.g. if it's distracting or causes issues on some device)
+            // without also hiding the discount popup/gift block/terms.
+            ['key' => 'general.winter_effect_enabled', 'group' => 'general', 'type' => 'boolean', 'label' => 'Show winter snowfall effect (Miswak page)', 'value' => '1'],
+
             // Per-product upsell visibility (cart drawer, checkout review,
             // and the bamboo case's own product page — see CartService::
             // upsellOffers()) — independent of upsell_amount/stock, so an

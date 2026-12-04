@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import GalleryCarousel from '../product/GalleryCarousel';
 import UnifiedPackageSelector from './UnifiedPackageSelector';
 import TrustBullets from './TrustBullets';
+import ChristmasOrnamentPromo from './ChristmasOrnamentPromo';
 import StarRating from '../reviews/StarRating';
 import TrustAndPaymentRow from '../funnel/TrustAndPaymentRow';
 import DispatchPromise from '../funnel/DispatchPromise';
@@ -177,6 +178,8 @@ export default function PurchasePanel({
             <p className="miswak-purchase__tagline">{miswakTagline}</p>
 
             <TrustBullets />
+
+            <ChristmasOrnamentPromo />
 
             <UnifiedPackageSelector
               entries={unifiedEntries}

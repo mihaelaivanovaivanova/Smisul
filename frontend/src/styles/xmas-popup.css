@@ -1,0 +1,195 @@
+/*
+ * XmasPopup.tsx - ported 1:1 (colors, sizing, animations) from the
+ * approved smisul-xmas-popup-festive.html reference. Every selector is
+ * scoped under .xmas-popup so none of it leaks onto the rest of the site
+ * (the reference itself styled bare `dialog`/`h1`/`button` tags, which was
+ * fine in an isolated preview file but not here).
+ */
+dialog.xmas-popup {
+  width: min(458px, calc(100% - 24px));
+  max-height: calc(100dvh - 20px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #233d2e;
+}
+
+dialog.xmas-popup::backdrop {
+  background: #19271e82;
+  backdrop-filter: blur(3px);
+}
+
+dialog.xmas-popup[open] {
+  animation: xmas-popup-reveal 0.42s ease-out both;
+}
+
+@keyframes xmas-popup-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.xmas-popup__card {
+  position: relative;
+  margin: clamp(60px, 12vw, 88px) 9px 22px;
+  padding: 32px clamp(19px, 6vw, 39px) 17px;
+  border: 1px solid #d5bd85;
+  border-radius: 17px;
+  background:
+    radial-gradient(ellipse at 82% 0%, #fffdf7 10%, transparent 58%),
+    radial-gradient(ellipse at 5% 78%, #efdcb1, transparent 65%),
+    #f8efdc;
+  box-shadow: 0 11px 20px #20251847;
+  text-align: center;
+}
+
+.xmas-popup__card::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid #a87d424d;
+  border-radius: 11px;
+  pointer-events: none;
+}
+
+.xmas-popup__winter-art {
+  position: absolute;
+  top: 0;
+  left: -9px;
+  width: calc(100% + 17px);
+  height: auto;
+  transform: translateY(-53%);
+  pointer-events: none;
+}
+
+.xmas-popup__close {
+  position: absolute;
+  z-index: 1;
+  top: 22px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #233d2e;
+  font: inherit;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.xmas-popup__close:hover {
+  background: #68522c14;
+}
+
+.xmas-popup__mark {
+  display: block;
+  width: 82px;
+  height: auto;
+  margin: 0 auto 9px;
+}
+
+.xmas-popup__title {
+  margin: 0 auto 13px;
+  max-width: 325px;
+  font: normal clamp(23px, 5.5vw, 31px) / 1.07 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.xmas-popup__title em {
+  color: #8c3730;
+  font-weight: normal;
+}
+
+.xmas-popup p {
+  margin: 0;
+}
+
+.xmas-popup__offer-line {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}
+
+.xmas-popup__offer {
+  font: bold 23px/1 Georgia, serif;
+}
+
+.xmas-popup__copy {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 11px 15px;
+  border: 1px solid #bca16b;
+  border-radius: 8px;
+  background: linear-gradient(110deg, #173b2c, #315c40);
+  color: #fff7e2;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.xmas-popup__copy::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 32%, #ffe1a43b 50%, transparent 68%);
+  transform: translateX(-110%);
+  animation: xmas-popup-glint 1.15s 0.66s ease-out both;
+}
+
+@keyframes xmas-popup-glint {
+  to {
+    transform: translateX(110%);
+  }
+}
+
+.xmas-popup__copy:hover {
+  background: #244b34;
+}
+
+.xmas-popup__copy strong {
+  font: 700 18px/1.1 ui-monospace, monospace;
+  letter-spacing: 0.1em;
+}
+
+.xmas-popup__copy span,
+.xmas-popup__status {
+  font-size: 12px;
+}
+
+.xmas-popup__status {
+  min-height: 1.5em;
+  margin: 8px 0 0;
+  color: #564932;
+}
+
+.xmas-popup__close:focus-visible,
+.xmas-popup__copy:focus-visible {
+  outline: 2px solid #a67845;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.xmas-popup[open],
+  .xmas-popup__copy::after {
+    animation: none;
+  }
+}

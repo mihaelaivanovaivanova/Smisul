@@ -104,6 +104,47 @@
   margin-bottom: var(--space-2);
 }
 
+/* Desktop-only sticky gallery column's own positioning context — see
+   PurchasePanel.tsx's docblock for why the gallery uses plain CSS
+   `position: sticky` here rather than JS scroll math. */
+.miswak-purchase__gallery-sticky {
+  position: relative;
+}
+
+/* ---- Snowfall + frost overlay (SmisulWinterEffect.tsx) ---- */
+/* The host portaled to <body>: fixed + full-viewport so it escapes
+   .funnel-page's own `overflow-x: hidden` ancestor chain (see this page's
+   PurchasePanel.tsx docblock) without resorting to 100vw or a transformed
+   ancestor; `overflow: clip` keeps the canvas's own drawing confined to
+   the viewport without ever introducing a scrollbar of its own, and
+   pointer-events stay disabled throughout so the real page (and its own
+   scrollbar) stay fully interactive underneath. z-index sits above the
+   sticky navbar (1020) and promo bar (1015, see components.css) so the
+   effect stays visible once those are the only thing pinned at the top
+   after scrolling past the (non-sticky) top announcement bar — below the
+   cookie banner (1050) and cart drawer (1055/1060) so real UI still wins
+   where they'd overlap. Native <dialog> popups (XmasPopup,
+   ChristmasTermsModal) render in the browser's top layer regardless of
+   z-index, so they always stay above this too. */
+.smisul-winter-host {
+  position: fixed;
+  inset: 0;
+  z-index: 1030;
+  pointer-events: none;
+  overflow: clip;
+}
+
+/* The canvas smisulWinter.ts creates inside that host — needs its own
+   defined size/positioning context, which the fixed host above provides. */
+.smisul-winter-overlay {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .miswak-purchase__rating {
   display: flex;
   align-items: center;
@@ -168,6 +209,247 @@
 .miswak-trust-bullets__icon svg {
   width: 0.7em;
   height: 0.7em;
+}
+
+/* ---- Christmas ornament giveaway promo (before the package selector) ----
+   #6b1220 is sampled directly from the approved frame asset's ribbon, not
+   an existing brand token - this block is a one-off seasonal callout. */
+
+.xmas-ornament-promo {
+  position: relative;
+  padding: 34px 16px 16px;
+  margin: 0 0 var(--space-4);
+}
+
+.xmas-ornament-promo__frame {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.xmas-ornament-promo__content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-cream);
+  border-radius: var(--radius-md);
+}
+
+/* Its own z-index (above __frame's) keeps the title/body readable even
+   where the frame's stretched ribbon art reaches the text column on
+   narrow stacked layouts - only __image is meant to sit under the ribbon. */
+.xmas-ornament-promo__text {
+  position: relative;
+  z-index: 3;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.xmas-ornament-promo__title {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: var(--fs-md);
+  color: #6b1220;
+  text-wrap: balance;
+}
+
+.xmas-ornament-promo__body {
+  margin: 0 0 var(--space-1);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--color-charcoal);
+}
+
+.xmas-ornament-promo__link {
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: #6b1220;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.xmas-ornament-promo__image {
+  flex: 0 0 auto;
+  width: 112px;
+  height: auto;
+  object-fit: contain;
+}
+
+@media (max-width: 480px) {
+  .xmas-ornament-promo__content {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .xmas-ornament-promo__image {
+    width: 140px;
+  }
+}
+
+/* ---- Christmas ornament giveaway terms modal (ChristmasTermsModal.tsx) ---- */
+
+dialog.xmas-terms-modal {
+  width: min(560px, calc(100% - 24px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-charcoal);
+}
+
+dialog.xmas-terms-modal::backdrop {
+  background: #2b0c0f66;
+  backdrop-filter: blur(2px);
+}
+
+/* __wrap reserves its own top padding for the ribbon instead of a
+   negative offset bleeding past __wrap's own box - a bleed past the
+   dialog got clipped unpredictably depending on how much viewport space
+   was free above it (also subject to Chrome's dialog:modal UA default
+   of `overflow: auto`). __card is a flex child sized to whatever's left
+   so its own internal scroll (not the dialog's) still engages correctly. */
+.xmas-terms-modal__wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 32px);
+  padding-top: 58px;
+}
+
+/* Double-line frame look (outer bordo border + inset lighter line) -
+   same technique as XmasPopup's .xmas-popup__card::before - instead of
+   stretching the full rectangular frame asset over this taller/narrower
+   card, which distorted its border and bow badly (that asset's native
+   aspect ratio is a wide, flat rectangle). */
+.xmas-terms-modal__card {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-4);
+  border: 7px solid #6b1220;
+  border-radius: var(--radius-lg);
+  background: var(--color-cream);
+}
+
+.xmas-terms-modal__ribbon {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 20px;
+  width: 150px;
+  height: auto;
+  pointer-events: none;
+}
+
+.xmas-terms-modal__close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-charcoal);
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.xmas-terms-modal__close:hover {
+  background: #0000000d;
+}
+
+.xmas-terms-modal__title {
+  margin: 0 0 var(--space-3);
+  padding-right: 40px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: var(--fs-lg);
+  color: #6b1220;
+}
+
+.xmas-terms-modal__gallery {
+  display: flex;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.xmas-terms-modal__photo {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: #fff;
+}
+
+.xmas-terms-modal__photo img {
+  width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+}
+
+.xmas-terms-modal__body {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-sm);
+  color: var(--color-charcoal);
+}
+
+.xmas-terms-modal__disclaimer {
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: #f1e4e0;
+  font-size: var(--fs-sm);
+}
+
+.xmas-terms-modal__confirm {
+  display: block;
+  width: 100%;
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: #6b1220;
+  color: #fff;
+  font-weight: 700;
+  font-size: var(--fs-md);
+  cursor: pointer;
+}
+
+.xmas-terms-modal__confirm:hover {
+  background: #5a0f1a;
+}
+
+.xmas-terms-modal__close:focus-visible,
+.xmas-terms-modal__confirm:focus-visible {
+  outline: 2px solid #6b1220;
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .xmas-terms-modal__gallery {
+    flex-direction: column;
+  }
+
+  .xmas-terms-modal__photo img {
+    max-height: 220px;
+  }
 }
 
 /* ---- Package radio selector ---- */

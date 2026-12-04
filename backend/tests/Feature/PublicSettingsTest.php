@@ -37,6 +37,8 @@ class PublicSettingsTest extends TestCase
                 'discount_badge_enabled',
                 'promo_banner_enabled',
                 'promo_banner_message',
+                'xmas_promo_enabled',
+                'winter_effect_enabled',
                 'default_meta_title',
                 'default_meta_description',
                 'default_og_image',

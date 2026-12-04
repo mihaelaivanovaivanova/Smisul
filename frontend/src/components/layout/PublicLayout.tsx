@@ -8,6 +8,7 @@ import LegalDocumentUpdateModal from '../LegalDocumentUpdateModal';
 import TopAnnouncementBar from '../TopAnnouncementBar';
 import PromoStickyBar from '../PromoStickyBar';
 import CartDrawer from '../cart/CartDrawer';
+import XmasPopup from '../XmasPopup';
 
 export default function PublicLayout() {
   return (
@@ -24,6 +25,7 @@ export default function PublicLayout() {
       <CookiePreferencesModal />
       <AnalyticsLoader />
       <CartDrawer />
+      <XmasPopup />
     </div>
   );
 }

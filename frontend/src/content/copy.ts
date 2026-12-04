@@ -23,6 +23,22 @@ export const promoBanner = {
   message: '!!! -10% на всички продукти с промо код BLACKN10 !!!',
 };
 
+/** Christmas discount popup (XmasPopup.tsx) - copy approved verbatim in the smisul-xmas-popup-festive.html reference; titleEmphasis renders inside an <em>. */
+export const xmasPopup = {
+  closeAriaLabel: 'Затвори',
+  titleStart: 'И „Смисъл“ раздава подаръци ',
+  titleEmphasis: 'тази Коледа',
+  offer: '−10%',
+  offerSuffix: 'за всичко в сайта',
+  code: 'XMAS10',
+  copyAriaLabel: 'Кликни, за да копираш промокода XMAS10',
+  copyLabelDefault: '⧉  Копирай кода',
+  copyLabelCopied: '✓  Копирано',
+  statusDefault: 'Въведи кода при поръчка.',
+  statusCopied: 'Кодът е копиран. Постави го при поръчка.',
+  statusSelected: 'Кодът е маркиран. Копирай го от менюто или с Ctrl+C.',
+};
+
 /** Persistent floating sticker (BoxNowBadge.tsx) — links to the delivery/payment/returns section. Two curved lines stacked over the top arc, matching the reference seal's layout. */
 export const boxNowBadge = {
   curvedLine1: 'БЕЗПЛАТНА',

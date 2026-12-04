@@ -155,6 +155,31 @@ export const miswakTrustBullets: string[] = [
   'компактен и удобен',
 ];
 
+/**
+ * Christmas ornament giveaway promo (ChristmasOrnamentPromo.tsx), shown
+ * between the trust bullets and the package selector, and its "Виж
+ * условията" terms modal (ChristmasTermsModal.tsx). No start/end date was
+ * given for the campaign, so none is shown anywhere in this copy.
+ */
+export const xmasOrnamentPromo = {
+  title: '2 кутии крият коледна изненада',
+  body: 'Двама от вас, които поръчат „Единичен комплект“ или „Комплект за двама“, ще спечелят по един орнамент с кристали Swarovski.',
+  termsLinkLabel: 'Виж условията',
+};
+
+export const xmasOrnamentTerms = {
+  title: 'Условия на коледната изненада',
+  bodyParagraphs: [
+    'С покупка на „Единичен комплект“ или „Комплект за двама“ получаваш шанс да спечелиш орнамент с кристали Swarovski.',
+    'Двата орнамента се разпределят на случаен принцип в две от участващите кутии, по един във всяка.',
+  ],
+  disclaimer: 'Покупката на комплект не гарантира подарък.',
+  confirmLabel: 'Разбрах',
+  closeAriaLabel: 'Затвори условията',
+  ornamentLilacAlt: 'Орнамент с кристали Swarovski във формата на бонбон',
+  ornamentStripedAlt: 'Орнамент с кристали Swarovski във формата на бастунче',
+};
+
 export interface MiswakAudienceClaim {
   icon: string;
   title: string;

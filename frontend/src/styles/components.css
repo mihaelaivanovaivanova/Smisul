@@ -34,7 +34,7 @@
 .top-announcement-bar {
   overflow: hidden;
   padding: 0.5rem 0;
-  background-color: #44d62c;
+  background-color: var(--color-success-bg);
   color: #efefe6;
   font-family: 'Montserrat', var(--font-body, system-ui, sans-serif);
   font-size: 0.875rem;
@@ -93,7 +93,7 @@
   position: sticky;
   z-index: 1015;
   padding: 0.6rem var(--space-3);
-  background-color: #111;
+  background-color: #6b1220;
   color: #fff;
   text-align: center;
   font-weight: 800;

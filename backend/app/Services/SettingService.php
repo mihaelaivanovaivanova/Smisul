@@ -107,6 +107,8 @@ class SettingService
             'general.discount_badge_enabled' => 'discount_badge_enabled',
             'general.promo_banner_enabled' => 'promo_banner_enabled',
             'general.promo_banner_message' => 'promo_banner_message',
+            'general.xmas_promo_enabled' => 'xmas_promo_enabled',
+            'general.winter_effect_enabled' => 'winter_effect_enabled',
             // Site-wide fallback used by the frontend's <Seo> component
             // whenever a page doesn't set its own title/description/OG
             // image (see Seo.tsx) - previously configurable here but never

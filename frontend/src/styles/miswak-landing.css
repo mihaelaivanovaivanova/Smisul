@@ -104,13 +104,6 @@
   margin-bottom: var(--space-2);
 }
 
-/* Desktop-only sticky gallery column's own positioning context — see
-   PurchasePanel.tsx's docblock for why the gallery uses plain CSS
-   `position: sticky` here rather than JS scroll math. */
-.miswak-purchase__gallery-sticky {
-  position: relative;
-}
-
 /* ---- Snowfall + frost overlay (SmisulWinterEffect.tsx) ---- */
 /* The host portaled to <body>: fixed + full-viewport so it escapes
    .funnel-page's own `overflow-x: hidden` ancestor chain (see this page's
